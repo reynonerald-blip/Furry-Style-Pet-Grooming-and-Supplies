@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Furry Styles Pet Grooming Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="grooming-shop.css" type="text/css">
+</head>
+<body>
+<div class="bg-decor"></div>
+<div id="app">
+
+  <!-- ════════════════ LOGIN ════════════════ -->
+  <div class="auth-screen active" id="screen-login">
+    <div class="auth-card">
+      <div class="brand">
+        <div class="brand-icon">
+          <img src="petfurry12345678.jpg" alt="Furry Styles logo">
+        </div>
+        <h1>Furry Styles Pet Grooming</h1>
+        <p>Where every pet gets the royal treatment</p>
+      </div>
+      <h2 class="form-title">Welcome back</h2>
+      <div class="error-msg" id="login-error"></div>
+      <input type="hidden" id="login-role" value="customer">
+      <div class="role-grid" role="radiogroup" aria-label="Login role">
+        <button type="button" class="role-card active" data-role="customer" onclick="setLoginRole('customer')">
+          <div class="role-icon">🧑‍🦰</div>
+          <div class="role-title">Customer</div>
+          <div class="role-sub">Book grooming services</div>
+        </button>
+        <button type="button" class="role-card" data-role="staff" onclick="setLoginRole('staff')">
+          <div class="role-icon">🧑‍💼</div>
+          <div class="role-title">Staff</div>
+          <div class="role-sub">Manage schedule</div>
+        </button>
+        <button type="button" class="role-card" data-role="admin" onclick="setLoginRole('admin')">
+          <div class="role-icon">🛡️</div>
+          <div class="role-title">Admin</div>
+          <div class="role-sub">System overview</div>
+        </button>
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="login-username" placeholder="e.g. furryuser01" maxlength="16" autocomplete="username" inputmode="latin" autocapitalize="off" oninput="enforceUsername(this)">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" maxlength="8" autocomplete="current-password" inputmode="latin" autocapitalize="off" oninput="enforcePassword(this)">
+      </div>
+      <button class="btn-primary" onclick="handleLogin()">Sign In</button>
+      <p class="auth-switch" id="register-link">Don't have an account? <a onclick="showScreen('screen-register')">Create one</a></p>
+    </div>
+  </div>
+
+  <!-- ════════════════ REGISTER ════════════════ -->
+  <div class="auth-screen" id="screen-register">
+    <div class="auth-card">
+      <div class="brand">
+        <div class="brand-icon">
+          <img src="petfurry12345678.jpg" alt="Furry Styles logo">
+        </div>
+        <h1>Furry Styles Pet Grooming</h1>
+        <p>Join our family of happy pets</p>
+      </div>
+      <h2 class="form-title">Create your account</h2>
+      <div class="error-msg" id="register-error"></div>
+      <div class="success-msg" id="register-success"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" id="reg-fname" placeholder="Jane">
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" id="reg-lname" placeholder="Doe">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="reg-username" placeholder="e.g. furryuser01" maxlength="16" autocomplete="username" inputmode="latin" autocapitalize="off" oninput="enforceUsername(this)">
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="reg-email" placeholder="e.g. furry@gmail.com" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label>Mobile phone</label>
+        <input type="tel" id="reg-phone" placeholder="e.g. 09XX XXX XXXX" maxlength="24" autocomplete="tel">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="reg-password" placeholder="••••••••" maxlength="8" autocomplete="new-password" inputmode="latin" autocapitalize="off" oninput="enforcePassword(this)">
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <input type="password" id="reg-confirm" placeholder="••••••••" maxlength="8" autocomplete="new-password" inputmode="latin" autocapitalize="off" oninput="enforcePassword(this)">
+        </div>
+      </div>
+      <button class="btn-primary" onclick="handleRegister()">Create Account</button>
+      <p class="auth-switch">Already have an account? <a onclick="showScreen('screen-login')">Sign in</a></p>
+    </div>
+  </div>
+
+  <!-- ════════════════ MAIN APP ════════════════ -->
+  <div id="main-app">
+    <nav>
+      <div class="nav-brand">
+        <div class="nav-logo">
+          <img src="petfurry12345678.jpg" alt="Furry Styles logo">
+        </div>
+        <span>Furry Styles Pet Grooming</span>
+      </div>
+      <div class="nav-tabs">
+        <button class="nav-tab active" onclick="showPage('services', this)">Our Services</button>
+        <button class="nav-tab" onclick="showPage('appointment', this)">Book Appointment</button>
+        <button class="nav-tab" onclick="showPage('my-appointments', this)">My Appointments</button>
+      </div>
+      <div class="nav-right">
+        <div class="user-chip" onclick="openProfileModal()">
+          <div class="user-avatar" id="user-avatar">J</div>
+          <span id="user-name-display">Jane</span>
+        </div>
+        <button class="btn-logout" type="button" onclick="openLogoutConfirm()">Log out</button>
+      </div>
+    </nav>
+
+    <!-- Mobile tabs -->
+    <div class="mobile-tabs">
+      <button class="nav-tab active" onclick="showPage('services', this)">Services</button>
+      <button class="nav-tab" onclick="showPage('appointment', this)">Book</button>
+      <button class="nav-tab" onclick="showPage('my-appointments', this)">My Appts</button>
+    </div>
+
+    <!-- ── SERVICES PAGE ── -->
+    <div class="page active" id="page-services">
+      <div class="page-header">
+        <h2>Our Grooming Services</h2>
+        <p>Premium care tailored for your beloved companion</p>
+        <div class="form-nav" style="margin-top:18px;justify-content:flex-start">
+          <button class="btn-next" onclick="showPage('appointment')">Book Now →</button>
+        </div>
+      </div>
+      <div class="services-grid" id="services-grid"></div>
+    </div>
+
+    <!-- ── APPOINTMENT PAGE ── -->
+    <div class="page" id="page-appointment">
+      <div class="page-header">
+        <h2>Book an Appointment</h2>
+        <p>Schedule the perfect grooming session for your pet</p>
+      </div>
+      <div class="appt-layout">
+        <div class="appt-form-card">
+          <div class="step-indicator">
+            <div class="step active" id="step-1"><div class="step-num">1</div><div class="step-label">Pet Info</div></div>
+            <div class="step" id="step-2"><div class="step-num">2</div><div class="step-label">Service</div></div>
+            <div class="step" id="step-3"><div class="step-num">3</div><div class="step-label">Date & Time</div></div>
+            <div class="step" id="step-4"><div class="step-num">4</div><div class="step-label">Confirm</div></div>
+          </div>
+
+          <!-- Step 1: Pet Info -->
+          <div class="form-step active" id="form-step-1">
+            <h3 style="font-family:'Playfair Display',serif;font-size:20px;margin-bottom:24px;color:var(--dark)">Tell us about your pet</h3>
+            <div class="form-group">
+              <label>Pet's Name</label>
+              <input type="text" id="pet-name" placeholder="e.g. Buddy">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Pet Type</label>
+                <select id="pet-type">
+                  <option value="">Select type</option>
+                  <option value="Dog">Dog 🐕</option>
+                  <option value="Cat">Cat 🐈</option>
+                  <option value="Rabbit">Rabbit 🐇</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Breed (optional)</label>
+                <input type="text" id="pet-breed" placeholder="e.g. Labrador">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Pet Size</label>
+              <div class="pet-size-grid">
+                <div><input type="radio" name="pet-size" id="size-small" value="Small" class="size-option" onchange="onPetSizeChange()"><label for="size-small" class="size-label"><span>🐩</span>Small</label></div>
+                <div><input type="radio" name="pet-size" id="size-medium" value="Medium" class="size-option" onchange="onPetSizeChange()"><label for="size-medium" class="size-label"><span>🐕</span>Medium</label></div>
+                <div><input type="radio" name="pet-size" id="size-large" value="Large" class="size-option" onchange="onPetSizeChange()"><label for="size-large" class="size-label"><span>🦮</span>Large</label></div>
+              </div>
+            </div>
+            <div class="form-nav">
+              <button class="btn-next" onclick="nextStep(1)">Continue →</button>
+            </div>
+          </div>
+
+          <!-- Step 2: Service -->
+          <div class="form-step" id="form-step-2">
+            <h3 style="font-family:'Playfair Display',serif;font-size:20px;margin-bottom:24px;color:var(--dark)">Choose a service</h3>
+            <div class="form-group">
+              <div class="service-select-grid" id="service-select-grid"></div>
+            </div>
+            <div class="form-group" style="margin-top:20px">
+              <label>Special Requests</label>
+              <textarea id="special-requests" rows="3" placeholder="Any allergies, special handling, or notes for our groomers..." style="width:100%;padding:14px 18px;border:1.5px solid var(--border);border-radius:14px;font-family:'DM Sans',sans-serif;font-size:15px;resize:none;outline:none;background:var(--cream);color:var(--dark)"></textarea>
+            </div>
+            <div class="form-nav">
+              <button class="btn-back" onclick="prevStep(2)">← Back</button>
+              <button class="btn-next" onclick="nextStep(2)">Continue →</button>
+            </div>
+          </div>
+
+          <!-- Step 3: Date & Time -->
+          <div class="form-step" id="form-step-3">
+            <h3 style="font-family:'Playfair Display',serif;font-size:20px;margin-bottom:24px;color:var(--dark)">Pick a date & time</h3>
+            <div class="schedule-error" id="schedule-error"></div>
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="appt-date" min="" onchange="onScheduleDateChange()">
+            </div>
+            <div class="form-group">
+              <label>Available Time Slots</label>
+              <div class="time-slots" id="time-slots-wrap" onchange="onTimeSlotChange()">
+                <input type="radio" name="time-slot" id="t1" value="9:00 AM" class="slot-option"><label for="t1" class="slot-label">9:00 AM</label>
+                <input type="radio" name="time-slot" id="t2" value="10:00 AM" class="slot-option"><label for="t2" class="slot-label">10:00 AM</label>
+                <input type="radio" name="time-slot" id="t3" value="11:00 AM" class="slot-option"><label for="t3" class="slot-label">11:00 AM</label>
+                <input type="radio" name="time-slot" id="t4" value="1:00 PM" class="slot-option"><label for="t4" class="slot-label">1:00 PM</label>
+                <input type="radio" name="time-slot" id="t5" value="2:00 PM" class="slot-option"><label for="t5" class="slot-label">2:00 PM</label>
+                <input type="radio" name="time-slot" id="t6" value="3:00 PM" class="slot-option"><label for="t6" class="slot-label">3:00 PM</label>
+                <input type="radio" name="time-slot" id="t7" value="4:00 PM" class="slot-option"><label for="t7" class="slot-label">4:00 PM</label>
+                <input type="radio" name="time-slot" id="t8" value="5:00 PM" class="slot-option"><label for="t8" class="slot-label">5:00 PM</label>
+              </div>
+            </div>
+            <div class="form-nav">
+              <button class="btn-back" onclick="prevStep(3)">← Back</button>
+              <button class="btn-next" onclick="nextStep(3)">Continue →</button>
+            </div>
+          </div>
+
+          <!-- Step 4: Confirm -->
+          <div class="form-step" id="form-step-4">
+            <h3 style="font-family:'Playfair Display',serif;font-size:20px;margin-bottom:8px;color:var(--dark)">Confirm your booking</h3>
+            <p style="font-size:14px;color:#888;margin-bottom:24px">Please review the details before confirming</p>
+            <div id="confirm-details" style="background:var(--cream);border-radius:16px;padding:20px;margin-bottom:20px">
+            </div>
+            <div class="form-nav">
+              <button class="btn-back" onclick="prevStep(4)">← Back</button>
+              <button class="btn-next" onclick="confirmBooking()">✓ Confirm Booking</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary Card -->
+        <div class="appt-summary-card">
+          <h3>Booking Summary</h3>
+          <div id="summary-body">
+            <div class="summary-empty">
+              <span>📋</span>
+              <p>Fill in the details to see your booking summary</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MY APPOINTMENTS PAGE ── -->
+    <div class="page" id="page-my-appointments">
+      <div class="page-header">
+        <h2>My Appointments</h2>
+        <p>Track and manage your grooming sessions</p>
+      </div>
+      <div id="customer-notify-wrap"></div>
+      <div id="appt-list-container"></div>
+    </div>
+
+  </div><!-- /main-app -->
+
+  <!-- Success Modal -->
+  <div class="modal-overlay" id="success-modal">
+    <div class="modal">
+      <div class="modal-icon">🎉</div>
+      <h3>All booked!</h3>
+      <p>Your grooming appointment has been confirmed. We'll see you and your furry friend soon!</p>
+      <button class="btn-primary" onclick="closeModal()">View My Appointments</button>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div class="modal-overlay" id="profile-modal">
+    <div class="modal profile-card">
+      <h3>My Profile</h3>
+      <div class="profile-row"><span class="k">Role</span><span class="v" id="profile-role">customer</span></div>
+      <div class="profile-row"><span class="k">Username</span><span class="v" id="profile-username">-</span></div>
+      <div class="profile-row"><span class="k">Email</span><span class="v" id="profile-email">-</span></div>
+      <div class="profile-edit-group">
+        <label>First Name</label>
+        <input type="text" id="profile-fname-input" maxlength="24">
+      </div>
+      <div class="profile-edit-group">
+        <label>Last Name</label>
+        <input type="text" id="profile-lname-input" maxlength="24">
+      </div>
+      <div class="profile-edit-group">
+        <label>Phone</label>
+        <input type="text" id="profile-phone-input" maxlength="24">
+      </div>
+      <div class="profile-row"><span class="k">Account</span><span class="v" id="profile-account">Active</span></div>
+      <div class="form-nav" style="margin-top:18px">
+        <button class="btn-back profile-save-btn" type="button" onclick="saveProfileChanges()">Save</button>
+        <button class="btn-next" type="button" onclick="closeProfileModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="logout-confirm-modal">
+    <div class="modal profile-card" style="max-width:420px">
+      <h3>Log out</h3>
+      <table class="logout-confirm-table" style="width:100%;border-collapse:collapse;margin:14px 0;font-size:15px">
+        <tbody>
+          <tr>
+            <td style="padding:12px 10px;border:1px solid #e8dfd4;background:#faf7f4;color:var(--warm-brown)">Are you sure you want to log out?</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="form-nav" style="margin-top:8px">
+        <button class="btn-back" type="button" onclick="closeLogoutConfirm()">Stay signed in</button>
+        <button class="btn-next" type="button" onclick="performCustomerLogout()">Yes, log out</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ══════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════
+const SERVICES = [
+  { id: 'bath', name: 'Bath & Dry', icon: '🛁', color: '#E0F2FE', desc: 'Full shampoo, conditioning, blow dry and brush out for a fresh, clean coat.', price: 499, duration: '60 min' },
+  { id: 'haircut', name: 'Haircut', icon: '🐶✂️', color: '#FFE4E6', desc: 'Stylish trim and shaping based on your preference and your pet’s comfort.', price: 399, duration: '45 min' },
+  { id: 'full', name: 'Full Groom', icon: '✂️', color: '#DCFCE7', desc: 'Complete grooming: bath, dry, haircut, nail trim, ear cleaning , teeth brushing and finishing. Promo for only ₱1999 (Large size).', price: 1999, duration: '90 min' },
+  { id: 'nails', name: 'Nail Trim', icon: '🐶🐾', color: '#FEF9C3', desc: 'Safe, stress-free nail trimming and filing to keep your pet comfortable.', price: 399, duration: '20 min' },
+  { id: 'ears', name: 'Ear Cleaning', icon: '🐾', color: '#FCE7F3', desc: 'Gentle ear inspection and cleaning to prevent infection and irritation.', price: 499, duration: '15 min' },
+  { id: 'teeth', name: 'Teeth Brushing', icon: '🦷', color: '#F3E8FF', desc: 'Professional dental care to keep your pet teeth clean and breath fresh.', price: 399, duration: '20 min' },
+];
+
+// Users (persisted in localStorage)
+const USERS_STORAGE_KEY = 'pgs_users';
+let users = [];
+let appointments = [];
+let currentUser = null;
+
+// Booking state
+let booking = { petName:'', petType:'', petBreed:'', petSize:'', serviceIds:[], notes:'', date:'', time:'' };
+
+// ══════════════════════════════════════════════
+//  STORAGE (shared across pages via localStorage)
+// ══════════════════════════════════════════════
+const APPTS_STORAGE_KEY = 'pgs_appointments';
+const BLOCKED_SLOTS_KEY = 'pgs_staff_blocked_slots';
+const FULLY_BOOKED_DATES_KEY = 'pgs_staff_fully_booked_dates';
+const BLOCKED_SLOTS_HISTORY_KEY = 'pgs_staff_blocked_slots_history';
+const STAFF_NOTIFY_KEY = 'pgs_staff_notifications';
+const CUSTOMER_NOTIFY_KEY = 'pgs_customer_notifications';
+const SYSTEM_INIT_KEY = 'pgs_system_initialized_v2';
+
+function getDefaultUsers() {
+  return [
+    { username: 'Joi', email: 'Joi', password: 'tatiana1', fname: 'Joi', lname: '', phone: '', role: 'admin' },
+    { username: 'Groomer', email: 'Groomer', password: 'groom123', fname: 'Groomer', lname: '', phone: '', role: 'staff' },
+  ];
+}
+
+function initializeSystemDataIfNeeded() {
+  try {
+    if (localStorage.getItem(SYSTEM_INIT_KEY)) return;
+    // Clean all previous records and start with fixed admin/staff accounts only.
+    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(getDefaultUsers()));
+    localStorage.setItem(APPTS_STORAGE_KEY, JSON.stringify([]));
+    localStorage.setItem(BLOCKED_SLOTS_KEY, JSON.stringify([]));
+    localStorage.setItem(FULLY_BOOKED_DATES_KEY, JSON.stringify([]));
+    localStorage.setItem(STAFF_NOTIFY_KEY, JSON.stringify([]));
+    localStorage.setItem(CUSTOMER_NOTIFY_KEY, JSON.stringify({}));
+    localStorage.removeItem('pgs_session');
+    localStorage.setItem(SYSTEM_INIT_KEY, '1');
+  } catch {}
+}
+
+function loadUsers() {
+  try {
+    const raw = localStorage.getItem(USERS_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    users = Array.isArray(parsed) ? parsed : getDefaultUsers();
+  } catch {
+    users = getDefaultUsers();
+  }
+}
+
+function saveUsers() {
+  localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(Array.isArray(users) ? users : []));
+}
+
+function loadAppointments() {
+  try {
+    const raw = localStorage.getItem(APPTS_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    appointments = Array.isArray(parsed) ? parsed.map(a => ({
+      ...a,
+      dateObj: a.dateObj ? new Date(a.dateObj) : (a.date ? new Date(a.date + 'T12:00:00') : new Date()),
+    })) : [];
+  } catch {
+    appointments = [];
+  }
+}
+
+function saveAppointments() {
+  const serializable = (Array.isArray(appointments) ? appointments : []).map(a => ({
+    ...a,
+    dateObj: a.dateObj instanceof Date ? a.dateObj.toISOString() : a.dateObj,
+  }));
+  localStorage.setItem(APPTS_STORAGE_KEY, JSON.stringify(serializable));
+}
+
+function localDateKeyForBlocks(d) {
+  const x = d instanceof Date ? d : new Date(d);
+  const y = x.getFullYear();
+  const m = String(x.getMonth() + 1).padStart(2, '0');
+  const day = String(x.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+/** Same rules as staff: archive block dates before today, keep customer schedule accurate. */
+function pruneExpiredBlockedSlots() {
+  const todayKey = localDateKeyForBlocks(new Date());
+  let blocked = [];
+  try {
+    const raw = localStorage.getItem(BLOCKED_SLOTS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    blocked = Array.isArray(parsed) ? parsed : [];
+  } catch {
+    blocked = [];
+  }
+  let fullDays = [];
+  try {
+    const raw = localStorage.getItem(FULLY_BOOKED_DATES_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    fullDays = Array.isArray(parsed) ? parsed.slice() : [];
+  } catch {
+    fullDays = [];
+  }
+  const dates = Array.from(new Set([...blocked.map(b => b.date), ...fullDays])).filter(Boolean);
+  const expired = dates.filter(d => d < todayKey);
+  if (!expired.length) return;
+
+  let history = [];
+  try {
+    const raw = localStorage.getItem(BLOCKED_SLOTS_HISTORY_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    history = Array.isArray(parsed) ? parsed : [];
+  } catch {
+    history = [];
+  }
+  expired.sort();
+  for (const date of expired) {
+    const isFull = fullDays.includes(date);
+    const rows = blocked.filter(b => b.date === date);
+    const times = rows.map(b => b.time).filter(Boolean);
+    const reasons = [...new Set(rows.map(b => (b.reason || '').trim()).filter(Boolean))];
+    const reasonText = reasons.length
+      ? reasons.join('; ')
+      : (isFull ? 'Fully booked (no reason recorded)' : 'No reason recorded');
+    history.unshift({
+      date,
+      fullDay: isFull,
+      times: times.slice().sort(),
+      reason: reasonText,
+      archivedAt: Date.now(),
+    });
+    blocked = blocked.filter(b => b.date !== date);
+    fullDays = fullDays.filter(d => d !== date);
+  }
+  localStorage.setItem(BLOCKED_SLOTS_KEY, JSON.stringify(blocked));
+  localStorage.setItem(FULLY_BOOKED_DATES_KEY, JSON.stringify(fullDays));
+  localStorage.setItem(BLOCKED_SLOTS_HISTORY_KEY, JSON.stringify(history.slice(0, 200)));
+}
+
+function loadBlockedSlots() {
+  pruneExpiredBlockedSlots();
+  try {
+    const raw = localStorage.getItem(BLOCKED_SLOTS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function loadFullyBookedDates() {
+  try {
+    const raw = localStorage.getItem(FULLY_BOOKED_DATES_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function pushStaffNotification(entry) {
+  try {
+    let arr = [];
+    const raw = localStorage.getItem(STAFF_NOTIFY_KEY);
+    if (raw) arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) arr = [];
+    arr.unshift({ ...entry, id: entry.id || Date.now(), ts: Date.now() });
+    localStorage.setItem(STAFF_NOTIFY_KEY, JSON.stringify(arr.slice(0, 100)));
+  } catch {}
+}
+
+function loadCustomerNotifications() {
+  try {
+    const raw = localStorage.getItem(CUSTOMER_NOTIFY_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return (parsed && typeof parsed === 'object') ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function getMyNotifications() {
+  const key = currentUser?.username || currentUser?.email;
+  if (!key) return [];
+  const all = loadCustomerNotifications();
+  const list = all[key];
+  return Array.isArray(list) ? list : [];
+}
+
+function clearMyNotifications() {
+  const key = currentUser?.username || currentUser?.email;
+  if (!key) return;
+  const all = loadCustomerNotifications();
+  all[key] = [];
+  localStorage.setItem(CUSTOMER_NOTIFY_KEY, JSON.stringify(all));
+}
+
+function renderCustomerNotifications() {
+  const wrap = document.getElementById('customer-notify-wrap');
+  if (!wrap) return;
+  const notes = getMyNotifications();
+  if (!notes.length) {
+    wrap.innerHTML = '';
+    return;
+  }
+  wrap.innerHTML = `
+    <div class="staff-notify-bar">
+      <strong>Updates from staff</strong>
+      ${notes.map(n => `<div class="staff-notify-item"><div><strong>${n.title || 'Update'}</strong><br><span style="color:#555">${n.body || ''}</span></div></div>`).join('')}
+      <div style="margin-top:8px"><button type="button" class="staff-notify-dismiss" onclick="dismissCustomerNotifications()">Dismiss all</button></div>
+    </div>`;
+}
+
+function dismissCustomerNotifications() {
+  clearMyNotifications();
+  renderCustomerNotifications();
+}
+
+/** Base price in SERVICES = Large. Medium −₱100, Small −₱200 */
+function priceForPetSize(service, size) {
+  const base = Number(service?.price) || 0;
+  if (size === 'Small') return Math.max(0, base - 200);
+  if (size === 'Medium') return Math.max(0, base - 100);
+  return base;
+}
+
+function getBookingPetSize() {
+  return booking.petSize || document.querySelector('input[name="pet-size"]:checked')?.value || 'Large';
+}
+
+function timeToMinutes(twelveHourTime) {
+  const m = String(twelveHourTime || '').trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (!m) return null;
+  let hh = Number(m[1]);
+  const mm = Number(m[2]);
+  const ap = m[3].toUpperCase();
+  if (ap === 'PM' && hh !== 12) hh += 12;
+  if (ap === 'AM' && hh === 12) hh = 0;
+  return (hh * 60) + mm;
+}
+
+function getBookingDurationMinutes() {
+  const { totalMinutes } = calcTotals();
+  return totalMinutes > 0 ? totalMinutes : 60;
+}
+
+function getSlotAvailabilityReason(date, time, excludeApptId, proposedDurationMinutes = getBookingDurationMinutes()) {
+  if (!date || !time) return 'invalid';
+  loadAppointments();
+  const blocked = loadBlockedSlots();
+  const fullyBookedDates = loadFullyBookedDates();
+  if (fullyBookedDates.includes(date)) return 'full-day';
+  if (blocked.some(b => b.date === date && b.time === time)) return 'blocked-slot';
+
+  const newStart = timeToMinutes(time);
+  const newEnd = (newStart == null) ? null : newStart + Math.max(1, Number(proposedDurationMinutes) || 60);
+  if (newStart == null || newEnd == null) return 'invalid';
+
+  const overlap = appointments.some(a => {
+    if ((a.status !== 'upcoming' && a.status !== 'pending') || a.date !== date || a.id === excludeApptId) return false;
+    const existingStart = timeToMinutes(a.time);
+    const existingDur = Math.max(1, Number(a.totalMinutes) || 60);
+    if (existingStart == null) return false;
+    const existingEnd = existingStart + existingDur;
+    return (newStart < existingEnd) && (newEnd > existingStart);
+  });
+  if (overlap) return 'overlap';
+  return 'ok';
+}
+
+function isSlotStaffAvailable(date, time, excludeApptId, proposedDurationMinutes = getBookingDurationMinutes()) {
+  return getSlotAvailabilityReason(date, time, excludeApptId, proposedDurationMinutes) === 'ok';
+}
+
+function hideScheduleError() {
+  const el = document.getElementById('schedule-error');
+  if (el) { el.textContent = ''; el.classList.remove('active'); }
+}
+
+function showScheduleError(msg) {
+  const el = document.getElementById('schedule-error');
+  if (el) { el.textContent = msg; el.classList.add('active'); }
+}
+
+function updateScheduleSlotUI() {
+  const dateInput = document.getElementById('appt-date');
+  const date = dateInput?.value;
+  hideScheduleError();
+  loadBlockedSlots();
+  const fullyBookedDates = loadFullyBookedDates();
+  if (date && fullyBookedDates.includes(date)) {
+    showScheduleError('Fully booked for this date.');
+  }
+  const proposedDuration = getBookingDurationMinutes();
+  document.querySelectorAll('input[name="time-slot"]').forEach(input => {
+    const label = document.querySelector(`label[for="${input.id}"]`);
+    const reason = date ? getSlotAvailabilityReason(date, input.value, null, proposedDuration) : 'invalid';
+    const ok = reason === 'ok';
+    input.disabled = !date || !ok;
+    if (label) {
+      label.classList.toggle('unavailable', !ok);
+    }
+    if (input.disabled && input.checked) {
+      input.checked = false;
+      if (reason === 'full-day') showScheduleError('Fully booked for this date.');
+      else if (reason === 'overlap') showScheduleError('Last customer is not yet done.');
+      else showScheduleError('Staff not available.');
+    }
+  });
+}
+
+function onScheduleDateChange() {
+  document.querySelectorAll('input[name="time-slot"]').forEach(r => { r.checked = false; });
+  hideScheduleError();
+  updateScheduleSlotUI();
+}
+
+function onTimeSlotChange() {
+  const date = document.getElementById('appt-date')?.value;
+  const time = document.querySelector('input[name="time-slot"]:checked')?.value;
+  if (!date || !time) return;
+  const reason = getSlotAvailabilityReason(date, time, null, getBookingDurationMinutes());
+  if (reason !== 'ok') {
+    if (reason === 'full-day') showScheduleError('Fully booked for this date.');
+    else if (reason === 'overlap') showScheduleError('Last customer is not yet done.');
+    else showScheduleError('Staff not available.');
+    const sel = document.querySelector('input[name="time-slot"]:checked');
+    if (sel) sel.checked = false;
+    updateScheduleSlotUI();
+    return;
+  }
+  hideScheduleError();
+}
+
+function onPetSizeChange() {
+  const size = document.querySelector('input[name="pet-size"]:checked')?.value;
+  if (size) booking.petSize = size;
+  refreshServiceSelectGrid();
+  updateSummary();
+}
+
+function refreshServiceSelectGrid() {
+  const selGrid = document.getElementById('service-select-grid');
+  if (!selGrid) return;
+  const size = getBookingPetSize();
+  if (!Array.isArray(booking.serviceIds)) booking.serviceIds = [];
+  const fullSelected = booking.serviceIds.includes('full');
+  selGrid.innerHTML = SERVICES.map(s => {
+    const p = priceForPetSize(s, size);
+    const checked = booking.serviceIds.includes(s.id) ? 'checked' : '';
+    const disabled = fullSelected && s.id !== 'full' ? 'disabled' : '';
+    return `
+    <div>
+      <input type="checkbox" name="appt-services" id="svc-${s.id}" value="${s.id}" class="svc-option" onchange="toggleService('${s.id}')" ${checked} ${disabled}>
+      <label for="svc-${s.id}" class="svc-label"><span class="svc-icon">${s.icon}</span>${s.name} — ₱${p} <span style="font-size:11px;opacity:.75">(${size})</span></label>
+    </div>`;
+  }).join('');
+}
+
+function getSelectedServices() {
+  const ids = Array.isArray(booking.serviceIds) ? booking.serviceIds : [];
+  return ids.map(id => SERVICES.find(s => s.id === id)).filter(Boolean);
+}
+
+function calcTotals() {
+  const size = getBookingPetSize();
+  const svcs = getSelectedServices();
+  const totalPrice = svcs.reduce((sum, s) => sum + priceForPetSize(s, size), 0);
+  const totalMinutes = svcs.reduce((sum, s) => sum + (parseInt(String(s.duration || '').replace(/[^\d]/g, ''), 10) || 0), 0);
+  return { totalPrice, totalMinutes };
+}
+
+// ══════════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.auth-screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+function hideMsg(id) { document.getElementById(id).style.display = 'none'; }
+
+function setSession(role, user) {
+  const session = {
+    role,
+    username: user?.username || '',
+    email: user?.email || null,
+    fname: user?.fname || '',
+    lname: user?.lname || '',
+    phone: user?.phone || '',
+    ts: Date.now(),
+  };
+  localStorage.setItem('pgs_session', JSON.stringify(session));
+}
+
+function clearSession() {
+  localStorage.removeItem('pgs_session');
+}
+
+function handleRoleChange() {
+  hideMsg('login-error');
+  const role = document.getElementById('login-role')?.value || 'customer';
+  const reg = document.getElementById('register-link');
+  if (reg) reg.style.display = (role === 'customer') ? '' : 'none';
+}
+
+function setLoginRole(role) {
+  const input = document.getElementById('login-role');
+  const prevRole = input?.value || 'customer';
+  if (input) input.value = role;
+  document.querySelectorAll('.role-card').forEach(c => {
+    c.classList.toggle('active', c.getAttribute('data-role') === role);
+  });
+  // Prevent accidental cross-role login by clearing credentials when role changes.
+  if (prevRole !== role) {
+    const usernameEl = document.getElementById('login-username');
+    const passwordEl = document.getElementById('login-password');
+    if (usernameEl) usernameEl.value = '';
+    if (passwordEl) passwordEl.value = '';
+  }
+  handleRoleChange();
+}
+
+function sanitizeAlphaNum(value, maxLen) {
+  return (value || '')
+    .replace(/[^a-zA-Z0-9]/g, '')
+    .slice(0, maxLen);
+}
+
+function enforceUsername(input) {
+  const next = sanitizeAlphaNum(input.value, 16);
+  if (input.value !== next) input.value = next;
+}
+
+function enforcePassword(input) {
+  const next = sanitizeAlphaNum(input.value, 8);
+  if (input.value !== next) input.value = next;
+}
+
+function isValidUsername(v) {
+  return /^[a-zA-Z0-9]{1,16}$/.test(v);
+}
+
+function isValidPassword(v) {
+  return /^[a-zA-Z0-9]{1,8}$/.test(v);
+}
+
+/** At least 8 digits (spaces/dashes ok). Max 24 characters. */
+function isValidPhone(v) {
+  const s = (v || '').trim();
+  if (!s || s.length > 24) return false;
+  const digits = s.replace(/\D/g, '');
+  return digits.length >= 8 && digits.length <= 15;
+}
+
+function handleLogin() {
+  const role  = document.getElementById('login-role')?.value || 'customer';
+  const username = document.getElementById('login-username').value.trim();
+  const pass  = document.getElementById('login-password').value;
+  hideMsg('login-error');
+
+  if (!username || !pass) { showError('login-error', 'Please fill in all fields.'); return; }
+  if (!isValidUsername(username)) { showError('login-error', 'Username must be 1–16 characters (letters & numbers only).'); return; }
+  if (!isValidPassword(pass)) { showError('login-error', 'Password must be 1–8 characters (letters & numbers only).'); return; }
+
+  loadUsers();
+
+  // Login requires an existing account. Customer must sign up first.
+  const existing = users.find(u => (u.username || u.email) === username && (u.role || 'customer') === role);
+  if (existing) {
+    if (existing.password !== pass) {
+      showError('login-error', 'Incorrect password for this username.');
+      return;
+    }
+    currentUser = existing;
+  } else {
+    if (role === 'customer') {
+      showError('login-error', 'Customer account not found. Please sign up first.');
+      return;
+    }
+    showError('login-error', 'Invalid staff/admin credentials.');
+    return;
+  }
+
+  setSession(role, currentUser);
+
+  if (role === 'customer') {
+    launchApp();
+    return;
+  }
+  if (role === 'admin') {
+    window.location.href = 'admin.html';
+    return;
+  }
+  if (role === 'staff') {
+    window.location.href = 'staff.html';
+    return;
+  }
+
+  showError('login-error', 'Unknown role selected.');
+}
+
+function handleRegister() {
+  const fname   = document.getElementById('reg-fname').value.trim();
+  const lname   = document.getElementById('reg-lname').value.trim();
+  const username = document.getElementById('reg-username').value.trim();
+  const email   = document.getElementById('reg-email').value.trim();
+  const phone   = document.getElementById('reg-phone').value.trim();
+  const pass    = document.getElementById('reg-password').value;
+  const confirm = document.getElementById('reg-confirm').value;
+  hideMsg('register-error'); hideMsg('register-success');
+
+  if (!fname || !lname || !username || !email || !phone || !pass || !confirm) { showError('register-error', 'Please fill in all required fields.'); return; }
+  if (!isValidUsername(username)) { showError('register-error', 'Username must be 1–16 characters (letters & numbers only).'); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('register-error', 'Please enter a valid email address.'); return; }
+  if (!isValidPhone(phone)) { showError('register-error', 'Please enter a valid mobile number (at least 8 digits).'); return; }
+  if (!isValidPassword(pass) || !isValidPassword(confirm)) { showError('register-error', 'Password must be 1–8 characters (letters & numbers only).'); return; }
+  if (pass !== confirm) { showError('register-error', 'Passwords do not match.'); return; }
+  loadUsers();
+  if (users.find(u => (u.username || '').toLowerCase() === username.toLowerCase())) { showError('register-error', 'This username is already taken.'); return; }
+  if (users.find(u => (u.email || '').toLowerCase() === email.toLowerCase())) { showError('register-error', 'This email is already registered.'); return; }
+
+  users.push({ username, email, password: pass, fname, lname, phone, role: 'customer', createdAt: Date.now() });
+  saveUsers();
+  const s = document.getElementById('register-success');
+  s.textContent = 'Account created! You can now sign in.';
+  s.style.display = 'block';
+  setTimeout(() => showScreen('screen-login'), 1800);
+}
+
+function openLogoutConfirm() {
+  document.getElementById('logout-confirm-modal')?.classList.add('active');
+}
+
+function closeLogoutConfirm() {
+  document.getElementById('logout-confirm-modal')?.classList.remove('active');
+}
+
+function performCustomerLogout() {
+  closeLogoutConfirm();
+  currentUser = null;
+  clearSession();
+  booking = { petName:'', petType:'', petBreed:'', petSize:'', serviceIds:[], notes:'', date:'', time:'' };
+  document.getElementById('main-app').classList.remove('active');
+  document.getElementById('main-app').style.display = 'none';
+  document.querySelectorAll('.auth-screen').forEach(s => s.classList.remove('active'));
+  showScreen('screen-login');
+  resetForm();
+}
+
+function launchApp() {
+  document.querySelectorAll('.auth-screen').forEach(s => s.classList.remove('active'));
+  const app = document.getElementById('main-app');
+  app.style.display = 'block';
+  app.classList.add('active');
+
+  const displayName = currentUser.fname || currentUser.username || currentUser.email || 'User';
+  document.getElementById('user-name-display').textContent = displayName;
+  document.getElementById('user-avatar').textContent = displayName[0].toUpperCase();
+
+  loadAppointments();
+  renderServices();
+  showPage('services');
+
+  const today = new Date();
+  today.setDate(today.getDate() + 1);
+  document.getElementById('appt-date').min = today.toISOString().split('T')[0];
+}
+
+// ══════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+
+  // Update all tab sets
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  if (btn) {
+    // activate matching tabs in all tab containers
+    document.querySelectorAll('.nav-tab').forEach(t => {
+      if (t.textContent.trim() === btn.textContent.trim() || 
+          t.getAttribute('onclick') === btn.getAttribute('onclick')) {
+        t.classList.add('active');
+      }
+    });
+  }
+
+  if (name === 'my-appointments') {
+    renderCustomerNotifications();
+    renderAppointments();
+  }
+}
+
+// ══════════════════════════════════════════════
+//  SERVICES
+// ══════════════════════════════════════════════
+function renderServices() {
+  const grid = document.getElementById('services-grid');
+  grid.innerHTML = SERVICES.map(s => {
+    const pS = priceForPetSize(s, 'Small');
+    const pM = priceForPetSize(s, 'Medium');
+    const pL = priceForPetSize(s, 'Large');
+    return `
+    <div class="service-card">
+      <div class="service-icon" style="background:${s.color}">${s.icon}</div>
+      <h3>${s.name}</h3>
+      <p>${s.desc}</p>
+      <div class="service-meta">
+        <div class="service-price">From ₱${pS}</div>
+        <div class="service-duration">⏱ ${s.duration}</div>
+      </div>
+      <div class="service-price-tier">Small ₱${pS} · Medium ₱${pM} · Large ₱${pL}</div>
+      <button class="btn-book" onclick="bookService('${s.id}')">Book Now</button>
+    </div>`;
+  }).join('');
+
+  refreshServiceSelectGrid();
+}
+
+function bookService(serviceId) {
+  if (!Array.isArray(booking.serviceIds)) booking.serviceIds = [];
+  if (serviceId === 'full') booking.serviceIds = ['full'];
+  else {
+    booking.serviceIds = booking.serviceIds.filter(id => id !== 'full');
+    if (!booking.serviceIds.includes(serviceId)) booking.serviceIds.push(serviceId);
+  }
+  refreshServiceSelectGrid();
+  const el = document.getElementById('svc-' + serviceId);
+  if (el) el.checked = true;
+  showPage('appointment');
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    if (t.textContent.includes('Book') || t.textContent.includes('Appointment')) t.classList.add('active');
+    else t.classList.remove('active');
+  });
+  updateSummary();
+}
+
+function toggleService(id) {
+  if (!Array.isArray(booking.serviceIds)) booking.serviceIds = [];
+  const idx = booking.serviceIds.indexOf(id);
+  if (idx >= 0) booking.serviceIds.splice(idx, 1);
+  else if (id === 'full') booking.serviceIds = ['full'];
+  else {
+    booking.serviceIds = booking.serviceIds.filter(serviceId => serviceId !== 'full');
+    booking.serviceIds.push(id);
+  }
+  refreshServiceSelectGrid();
+  updateSummary();
+}
+
+// ══════════════════════════════════════════════
+//  MULTI-STEP FORM
+// ══════════════════════════════════════════════
+let currentStep = 1;
+
+function goToStep(n) {
+  document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+  document.getElementById('form-step-' + n).classList.add('active');
+
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById('step-' + i);
+    el.classList.remove('active', 'done');
+    if (i < n) el.classList.add('done');
+    else if (i === n) el.classList.add('active');
+  }
+  currentStep = n;
+}
+
+function nextStep(from) {
+  if (from === 1) {
+    const name = document.getElementById('pet-name').value.trim();
+    const type = document.getElementById('pet-type').value;
+    const size = document.querySelector('input[name="pet-size"]:checked');
+    if (!name || !type || !size) { alert('Please fill in your pet\'s name, type, and size.'); return; }
+    booking.petName = name;
+    booking.petType = type;
+    booking.petBreed = document.getElementById('pet-breed').value;
+    booking.petSize = size.value;
+    refreshServiceSelectGrid();
+  }
+  if (from === 2) {
+    const svcs = Array.from(document.querySelectorAll('input[name="appt-services"]:checked')).map(el => el.value);
+    if (!svcs.length) { alert('Please select at least one service.'); return; }
+    booking.serviceIds = svcs;
+    booking.notes = document.getElementById('special-requests').value;
+  }
+  if (from === 3) {
+    const date = document.getElementById('appt-date').value;
+    const time = document.querySelector('input[name="time-slot"]:checked');
+    if (!date || !time) { alert('Please select a date and time slot.'); return; }
+    if (!isSlotStaffAvailable(date, time.value, null)) {
+      showScheduleError('Staff not available.');
+      updateScheduleSlotUI();
+      return;
+    }
+    booking.date = date;
+    booking.time = time.value;
+    hideScheduleError();
+    buildConfirmDetails();
+  }
+  updateSummary();
+  goToStep(from + 1);
+  if (from === 2) {
+    updateScheduleSlotUI();
+  }
+}
+
+function prevStep(from) {
+  goToStep(from - 1);
+  if (from - 1 === 3) updateScheduleSlotUI();
+}
+
+function buildConfirmDetails() {
+  const svcs = getSelectedServices();
+  const { totalPrice, totalMinutes } = calcTotals();
+  const dateStr = new Date(booking.date + 'T12:00:00').toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+  document.getElementById('confirm-details').innerHTML = `
+    <div class="summary-item"><span class="label">Pet</span><span class="value">${booking.petName} (${booking.petType}, ${booking.petSize})</span></div>
+    ${booking.petBreed ? `<div class="summary-item"><span class="label">Breed</span><span class="value">${booking.petBreed}</span></div>` : ''}
+    <div class="summary-item"><span class="label">Services</span><span class="value">${svcs.map(s => `${s.icon} ${s.name}`).join('<br>')}</span></div>
+    <div class="summary-item"><span class="label">Date</span><span class="value">${dateStr}</span></div>
+    <div class="summary-item"><span class="label">Time</span><span class="value">${booking.time}</span></div>
+    <div class="summary-item"><span class="label">Estimated Duration</span><span class="value">${totalMinutes ? `${totalMinutes} min` : '—'}</span></div>
+    ${booking.notes ? `<div class="summary-item"><span class="label">Notes</span><span class="value">${booking.notes}</span></div>` : ''}
+    <div class="summary-total"><span>Total Due</span><span>₱${totalPrice}</span></div>
+  `;
+}
+
+function updateSummary() {
+  const body = document.getElementById('summary-body');
+  const svcs = getSelectedServices();
+  const { totalPrice } = calcTotals();
+  let items = [];
+
+  if (booking.petName) items.push({ l: 'Pet', v: `${booking.petName}${booking.petType ? ' · ' + booking.petType : ''}` });
+  if (booking.petSize) items.push({ l: 'Size', v: booking.petSize });
+  if (svcs.length) items.push({ l: 'Services', v: svcs.map(s => `${s.icon} ${s.name}`).join(', ') });
+  if (booking.date) {
+    const d = new Date(booking.date + 'T12:00:00');
+    items.push({ l: 'Date', v: d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }) });
+  }
+  if (booking.time) items.push({ l: 'Time', v: booking.time });
+
+  if (!items.length) {
+    body.innerHTML = `<div class="summary-empty"><span>📋</span><p>Fill in the details to see your booking summary</p></div>`;
+    return;
+  }
+
+  body.innerHTML = items.map(i => `<div class="summary-item"><span class="label">${i.l}</span><span class="value">${i.v}</span></div>`).join('')
+    + (svcs.length ? `<div class="summary-total"><span>Total</span><span>₱${totalPrice}</span></div>` : '');
+}
+
+function confirmBooking() {
+  const reason = getSlotAvailabilityReason(booking.date, booking.time, null, getBookingDurationMinutes());
+  if (reason !== 'ok') {
+    const msg = reason === 'full-day'
+      ? 'Fully booked for this date. Please choose another date.'
+      : (reason === 'overlap'
+        ? 'Last customer is not yet done at that time. Please choose another slot.'
+        : 'Staff not available at this time. Please go back and choose another slot.');
+    alert(msg);
+    return;
+  }
+  const svcs = getSelectedServices();
+  const { totalPrice, totalMinutes } = calcTotals();
+  const dateObj = new Date(booking.date + 'T12:00:00');
+  appointments.push({
+    id: Date.now(),
+    user: currentUser.username || currentUser.email,
+    petName: booking.petName,
+    petType: booking.petType,
+    petSize: booking.petSize,
+    serviceIds: Array.isArray(booking.serviceIds) ? [...booking.serviceIds] : [],
+    serviceNames: svcs.map(s => s.name),
+    serviceIcons: svcs.map(s => s.icon),
+    totalMinutes,
+    price: totalPrice,
+    date: booking.date,
+    dateObj,
+    time: booking.time,
+    notes: booking.notes,
+    status: 'pending'
+  });
+  saveAppointments();
+
+  // Show success modal
+  document.getElementById('success-modal').classList.add('active');
+  resetForm();
+}
+
+function closeModal() {
+  document.getElementById('success-modal').classList.remove('active');
+  showPage('my-appointments');
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    if (t.textContent.includes('Appt') || t.textContent.includes('Appointment')) t.classList.add('active');
+    else t.classList.remove('active');
+  });
+}
+
+function openProfileModal() {
+  if (!currentUser) return;
+  document.getElementById('profile-role').textContent = currentUser.role || 'customer';
+  document.getElementById('profile-username').textContent = currentUser.username || currentUser.email || '-';
+  const em = document.getElementById('profile-email');
+  if (em) em.textContent = currentUser.email && currentUser.email.includes('@') ? currentUser.email : '—';
+  document.getElementById('profile-fname-input').value = currentUser.fname || '';
+  document.getElementById('profile-lname-input').value = currentUser.lname || '';
+  document.getElementById('profile-phone-input').value = currentUser.phone || '';
+  document.getElementById('profile-account').textContent = 'Active';
+  document.getElementById('profile-modal').classList.add('active');
+}
+
+function closeProfileModal() {
+  document.getElementById('profile-modal').classList.remove('active');
+}
+
+function saveProfileChanges() {
+  if (!currentUser) return;
+  const fname = (document.getElementById('profile-fname-input').value || '').trim();
+  const lname = (document.getElementById('profile-lname-input').value || '').trim();
+  const phone = (document.getElementById('profile-phone-input').value || '').trim();
+  loadUsers();
+  const userKey = currentUser.username || currentUser.email;
+  const idx = users.findIndex(u => (u.username || u.email) === userKey && (u.role || 'customer') === (currentUser.role || 'customer'));
+  if (idx >= 0) {
+    users[idx].fname = fname;
+    users[idx].lname = lname;
+    if (phone && !isValidPhone(phone)) {
+      alert('Please enter a valid mobile number (at least 8 digits), or leave phone blank.');
+      return;
+    }
+    users[idx].phone = phone;
+    saveUsers();
+    currentUser = users[idx];
+    setSession(currentUser.role || 'customer', currentUser);
+    const displayName = currentUser.fname || currentUser.username || currentUser.email || 'User';
+    document.getElementById('user-name-display').textContent = displayName;
+    document.getElementById('user-avatar').textContent = displayName[0].toUpperCase();
+  }
+  closeProfileModal();
+}
+
+function resetForm() {
+  booking = { petName:'', petType:'', petBreed:'', petSize:'', serviceIds:[], notes:'', date:'', time:'' };
+  document.getElementById('pet-name').value = '';
+  document.getElementById('pet-type').value = '';
+  document.getElementById('pet-breed').value = '';
+  document.getElementById('pet-breed').value = '';
+  document.querySelectorAll('input[name="pet-size"]').forEach(r => r.checked = false);
+  document.querySelectorAll('input[name="appt-services"]').forEach(r => r.checked = false);
+  document.getElementById('special-requests').value = '';
+  document.getElementById('appt-date').value = '';
+  document.querySelectorAll('input[name="time-slot"]').forEach(r => r.checked = false);
+  hideScheduleError();
+  refreshServiceSelectGrid();
+  goToStep(1);
+  updateSummary();
+}
+
+// ══════════════════════════════════════════════
+//  MY APPOINTMENTS
+// ══════════════════════════════════════════════
+function renderAppointments() {
+  loadAppointments();
+  const container = document.getElementById('appt-list-container');
+  const myKey = currentUser.username || currentUser.email;
+  const myAppts = appointments.filter(a => a.user === myKey);
+
+  if (!myAppts.length) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <span>🐾</span>
+        <h3>No appointments yet</h3>
+        <p>Book your first grooming session to get started!</p>
+      </div>`;
+    return;
+  }
+
+  // Sort by date desc
+  myAppts.sort((a, b) => b.dateObj - a.dateObj);
+  const active = myAppts.filter(a => a.status === 'pending' || a.status === 'upcoming');
+  const completed = myAppts.filter(a => a.status === 'completed');
+  const cancelled = myAppts.filter(a => a.status === 'cancelled');
+
+  function renderApptCards(list) {
+    if (!list.length) {
+      return `<div class="empty-state" style="padding:40px 20px"><span>📭</span><h3>No records</h3><p>No appointments in this section yet.</p></div>`;
+    }
+    return `<div class="appt-list">` + list.map(a => {
+    const d = a.dateObj;
+    const day = d.getDate();
+    const month = d.toLocaleDateString('en-US', { month: 'short' });
+    const badgeClass = a.status === 'pending'
+      ? 'badge-pending'
+      : a.status === 'upcoming'
+        ? 'badge-upcoming'
+        : a.status === 'completed'
+          ? 'badge-completed'
+          : 'badge-cancelled';
+    const cancelBtn = (a.status === 'upcoming' || a.status === 'pending') ? `<button class="btn-cancel-appt btn-sm" onclick="cancelAppt(${a.id})">Cancel</button>` : '';
+    const title = (Array.isArray(a.serviceIcons) && Array.isArray(a.serviceNames) && a.serviceNames.length)
+      ? `${a.serviceIcons.map((ic, i) => `${ic} ${a.serviceNames[i] || ''}`.trim()).join(' + ')} — ${a.petName}`
+      : `${a.serviceIcon || '🐾'} ${a.serviceName || 'Service'} — ${a.petName}`;
+    return `
+      <div class="appt-item">
+        <div class="appt-date-badge">
+          <div class="day">${day}</div>
+          <div class="month">${month}</div>
+        </div>
+        <div class="appt-info">
+          <h4>${title}</h4>
+          <p>${a.petType} · ${a.petSize} · ${a.time} · ₱${a.price}</p>
+        </div>
+        <span class="appt-badge ${badgeClass}">${a.status}</span>
+        <div class="appt-actions">${cancelBtn}</div>
+      </div>`;
+    }).join('') + `</div>`;
+  }
+
+  const activeHtml = `
+    <div class="history-card">
+      <h3>Active Appointments</h3>
+      ${renderApptCards(active)}
+    </div>
+  `;
+
+  const historyHtml = `
+    <div class="history-card" style="margin-top:22px">
+      <h3>History</h3>
+      <div class="form-nav" style="margin-top:14px">
+        <button class="btn-next" type="button" id="customer-history-toggle-btn" onclick="toggleCustomerHistory()">Show History</button>
+      </div>
+      <div id="customer-history-content" style="display:none;padding-top:8px">
+        <h3 style="font-family:'Playfair Display',serif;font-size:20px;color:var(--warm-brown);margin-bottom:10px">Completed</h3>
+        ${renderApptCards(completed)}
+        <h3 style="font-family:'Playfair Display',serif;font-size:20px;color:var(--warm-brown);margin:20px 0 10px">Cancelled</h3>
+        ${renderApptCards(cancelled)}
+      </div>
+    </div>
+  `;
+
+  container.innerHTML = activeHtml + historyHtml;
+}
+
+function toggleCustomerHistory() {
+  const content = document.getElementById('customer-history-content');
+  const btn = document.getElementById('customer-history-toggle-btn');
+  if (!content || !btn) return;
+  const visible = content.style.display !== 'none';
+  content.style.display = visible ? 'none' : 'block';
+  btn.textContent = visible ? 'Show History' : 'Hide History';
+}
+
+function cancelAppt(id) {
+  if (!confirm('Are you sure you want to cancel this appointment?')) return;
+  const appt = appointments.find(a => a.id === id);
+  if (appt) {
+    appt.status = 'cancelled';
+    saveAppointments();
+    pushStaffNotification({
+      type: 'cancel',
+      title: 'Customer cancelled an appointment',
+      body: `${appt.petName} — ${appt.date} at ${appt.time} (${appt.user || 'customer'})`,
+    });
+  }
+  renderAppointments();
+}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+initializeSystemDataIfNeeded();
+document.getElementById('main-app').style.display = 'none';
+handleRoleChange();
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !currentUser) return;
+  if (document.getElementById('page-my-appointments')?.classList.contains('active')) {
+    renderCustomerNotifications();
+    renderAppointments();
+  }
+});
+
+window.addEventListener('storage', (e) => {
+  if (!currentUser) return;
+  if (e.key !== APPTS_STORAGE_KEY && e.key !== CUSTOMER_NOTIFY_KEY) return;
+  if (document.getElementById('page-my-appointments')?.classList.contains('active')) {
+    renderCustomerNotifications();
+    renderAppointments();
+  }
+});
+</script>
+</body>
+</html>

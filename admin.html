@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <title>Admin Dashboard — Furry Styles</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="grooming-shop.css" type="text/css" />
+</head>
+<body>
+  <div class="bg-decor"></div>
+
+  <div id="app">
+    <nav>
+      <div class="nav-brand">
+        <div class="nav-logo">
+          <img src="petfurry12345678.jpg" alt="Furry Styles logo">
+        </div>
+        <span>Furry Styles Pet Grooming</span>
+      </div>
+
+      <div class="nav-tabs">
+        <button class="nav-tab active" data-section="dashboard" onclick="showSection('dashboard', this)">Dashboard</button>
+        <button class="nav-tab" data-section="appointments" onclick="showSection('appointments', this)">Appointments</button>
+        <button class="nav-tab" data-section="records" onclick="showSection('records', this)">Records</button>
+        <button class="nav-tab" data-section="reports" onclick="showSection('reports', this)">Reports</button>
+      </div>
+
+      <div class="nav-right">
+        <div class="user-chip" onclick="openProfileModal()">
+          <div class="user-avatar" id="user-avatar">A</div>
+          <span id="user-name-display">Admin</span>
+        </div>
+        <button class="btn-logout" type="button" onclick="openLogoutConfirm()">Log out</button>
+      </div>
+    </nav>
+
+    <div class="mobile-tabs" aria-label="Main sections">
+      <button type="button" class="nav-tab active" data-section="dashboard" onclick="showSection('dashboard', this)">Dashboard</button>
+      <button type="button" class="nav-tab" data-section="appointments" onclick="showSection('appointments', this)">Appts</button>
+      <button type="button" class="nav-tab" data-section="records" onclick="showSection('records', this)">Customers</button>
+      <button type="button" class="nav-tab" data-section="reports" onclick="showSection('reports', this)">Reports</button>
+    </div>
+
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h2><span class="section-chip">📊</span>Admin Dashboard</h2>
+        <p>Manage the grooming shop system</p>
+      </div>
+      <div id="admin-notify-wrap"></div>
+
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="service-icon" style="background:#E0F2FE">📅</div>
+          <h3>Appointments</h3>
+          <p>View and manage customer bookings.</p>
+          <button class="btn-book" onclick="showSection('appointments')">Open</button>
+        </div>
+        <div class="service-card">
+          <div class="service-icon" style="background:#DCFCE7">🗂️</div>
+          <h3>Records</h3>
+          <p>View customer and pet records in one place.</p>
+          <button class="btn-book" onclick="showSection('records')">Open</button>
+        </div>
+        <div class="service-card">
+          <div class="service-icon" style="background:#FEF9C3">📈</div>
+          <h3>Reports</h3>
+          <p>See daily service summary and transaction totals.</p>
+          <button class="btn-book" onclick="showSection('reports')">Open</button>
+        </div>
+      </div>
+
+      <div class="services-grid" style="margin-top:24px">
+        <div class="service-card">
+          <div class="service-icon" style="background:#FCE7F3">🧾</div>
+          <h3>Active Appointments</h3>
+          <p id="kpi-active-count">0 active appointments</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon" style="background:#E0F2FE">✅</div>
+          <h3>Completed Today</h3>
+          <p id="kpi-completed-today">0 completed today</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon" style="background:#FFE4E6">❌</div>
+          <h3>Cancelled Today</h3>
+          <p id="kpi-cancelled-today">0 cancelled today</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-appointments">
+      <div class="page-header">
+        <h2><span class="section-chip">📅</span>Appointments</h2>
+        <p>Active bookings only. Completed and cancelled are reflected in Records and Reports.</p>
+        <div class="form-nav" style="margin-top:18px">
+          <button class="btn-back" onclick="showSection('dashboard')">← Back to Dashboard</button>
+        </div>
+      </div>
+      <div id="admin-appt-list-container"></div>
+    </div>
+
+    <div class="page" id="page-records">
+      <div class="page-header">
+        <h2><span class="section-chip">🗂️</span>Customer directory</h2>
+        <p>Registered customers and contact details (no passwords stored here). Pet summaries come from bookings.</p>
+        <div class="form-nav" style="margin-top:18px">
+          <button class="btn-next" type="button" style="max-width:220px" onclick="clearAllRecords()">Clear All Records</button>
+          <button class="btn-back" onclick="showSection('dashboard')">← Back to Dashboard</button>
+        </div>
+      </div>
+      <div class="history-card">
+        <h3>Customers</h3>
+        <p style="font-size:14px;color:#888;margin:8px 0 14px">Search by name, username, email, or phone. On small screens, each customer appears as a card.</p>
+        <div class="form-group" style="margin-bottom:16px">
+          <label for="admin-customer-search">Find customer</label>
+          <input type="search" id="admin-customer-search" placeholder="Type to filter…" autocomplete="off" oninput="renderAdminRecords()" />
+        </div>
+        <div class="customer-records-desktop staff-table-wrap" style="margin-top:0;margin-bottom:0">
+          <table class="staff-appt-table">
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Full name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Bookings</th>
+                <th>Active</th>
+                <th>Total ₱</th>
+                <th>Last visit</th>
+                <th>Pets (from bookings)</th>
+              </tr>
+            </thead>
+            <tbody id="admin-customer-records-body"></tbody>
+          </table>
+        </div>
+        <div id="admin-customer-cards" class="customer-cards-mobile" aria-live="polite"></div>
+      </div>
+      <div class="history-card" style="margin-top:22px">
+        <h3>Pet Records</h3>
+        <div class="staff-table-wrap" style="margin-top:12px;margin-bottom:0">
+          <table class="staff-appt-table">
+            <thead>
+              <tr>
+                <th>Pet Name</th>
+                <th>Type</th>
+                <th>Breed</th>
+                <th>Size</th>
+                <th>Owner</th>
+                <th>Services Availed</th>
+                <th>Total Cost</th>
+              </tr>
+            </thead>
+            <tbody id="admin-pet-records-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-reports">
+      <div class="page-header">
+        <h2><span class="section-chip">📈</span>Reports</h2>
+        <p>Daily service summary and daily transaction report</p>
+        <div class="form-nav" style="margin-top:18px">
+          <button class="btn-back" onclick="showSection('dashboard')">← Back to Dashboard</button>
+        </div>
+      </div>
+      <div class="history-card">
+        <h3>Report Date</h3>
+        <div class="form-group" style="margin-bottom:0">
+          <label>Select Date</label>
+          <input type="date" id="admin-report-date" onchange="renderAdminReports()" />
+        </div>
+      </div>
+      <div class="services-grid" style="margin-top:22px">
+        <div class="service-card">
+          <div class="service-icon" style="background:#E0F2FE">🧾</div>
+          <h3>Total Services</h3>
+          <p id="report-total-services">0 services</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon" style="background:#DCFCE7">✅</div>
+          <h3>Completed Services</h3>
+          <p id="report-completed-services">0 completed</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon" style="background:#FFE4E6">❌</div>
+          <h3>Cancelled Services</h3>
+          <p id="report-cancelled-services">0 cancelled</p>
+        </div>
+      </div>
+      <div class="history-card" style="margin-top:22px">
+        <h3>Daily Transaction Report</h3>
+        <p id="report-total-revenue">Total Revenue: ₱0</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="logout-confirm-modal">
+    <div class="modal profile-card" style="max-width:420px">
+      <h3>Log out</h3>
+      <table class="logout-confirm-table" style="width:100%;border-collapse:collapse;margin:14px 0;font-size:15px">
+        <tbody>
+          <tr>
+            <td style="padding:12px 10px;border:1px solid #e8dfd4;background:#faf7f4;color:var(--warm-brown)">Are you sure you want to log out?</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="form-nav" style="margin-top:8px">
+        <button class="btn-back" type="button" onclick="closeLogoutConfirm()">Stay signed in</button>
+        <button class="btn-next" type="button" onclick="performLogout()">Yes, log out</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="profile-modal">
+    <div class="modal profile-card">
+      <h3>Admin Profile</h3>
+      <div class="profile-row"><span class="k">Role</span><span class="v" id="profile-role">admin</span></div>
+      <div class="profile-row"><span class="k">Username</span><span class="v" id="profile-username">-</span></div>
+      <div class="profile-edit-group">
+        <label>First Name</label>
+        <input type="text" id="profile-fname-input" maxlength="24">
+      </div>
+      <div class="profile-edit-group">
+        <label>Last Name</label>
+        <input type="text" id="profile-lname-input" maxlength="24">
+      </div>
+      <div class="profile-edit-group">
+        <label>Phone</label>
+        <input type="text" id="profile-phone-input" maxlength="24">
+      </div>
+      <div class="profile-row"><span class="k">Admin ID</span><span class="v">FS-ADMIN-001</span></div>
+      <div class="form-nav" style="margin-top:18px">
+        <button class="btn-back profile-save-btn" type="button" onclick="saveProfileChanges()">Save</button>
+        <button class="btn-next" type="button" onclick="closeProfileModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const APPTS_STORAGE_KEY = 'pgs_appointments';
+    const USERS_STORAGE_KEY = 'pgs_users';
+    const ADMIN_NOTIFY_KEY = 'pgs_admin_notifications';
+    const STAFF_NOTIFY_KEY = 'pgs_staff_notifications';
+    const CUSTOMER_NOTIFY_KEY = 'pgs_customer_notifications';
+    const BLOCKED_SLOTS_KEY = 'pgs_staff_blocked_slots';
+    const FULLY_BOOKED_DATES_KEY = 'pgs_staff_fully_booked_dates';
+    const BLOCKED_SLOTS_HISTORY_KEY = 'pgs_staff_blocked_slots_history';
+
+    function getSession() {
+      try { return JSON.parse(localStorage.getItem('pgs_session') || 'null'); }
+      catch { return null; }
+    }
+
+    function requireRole(role) {
+      const s = getSession();
+      if (!s || s.role !== role) {
+        window.location.href = 'grooming-shop.html';
+        return null;
+      }
+      return s;
+    }
+
+    function setUserChip(session) {
+      const name = (session.fname || 'Admin').trim();
+      document.getElementById('user-name-display').textContent = name;
+      document.getElementById('user-avatar').textContent = name[0]?.toUpperCase?.() || 'A';
+    }
+
+    function openProfileModal() {
+      const s = getSession();
+      if (!s) return;
+      document.getElementById('profile-role').textContent = s.role || 'admin';
+      document.getElementById('profile-username').textContent = s.username || s.email || '-';
+      document.getElementById('profile-fname-input').value = s.fname || '';
+      document.getElementById('profile-lname-input').value = s.lname || '';
+      document.getElementById('profile-phone-input').value = s.phone || '';
+      document.getElementById('profile-modal').classList.add('active');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profile-modal').classList.remove('active');
+    }
+
+    function loadUsers() {
+      try {
+        const raw = localStorage.getItem(USERS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch { return []; }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(Array.isArray(users) ? users : []));
+    }
+
+    function saveProfileChanges() {
+      const s = getSession();
+      if (!s) return;
+      const fname = (document.getElementById('profile-fname-input').value || '').trim();
+      const lname = (document.getElementById('profile-lname-input').value || '').trim();
+      const phone = (document.getElementById('profile-phone-input').value || '').trim();
+      const users = loadUsers();
+      const key = s.username || s.email;
+      const idx = users.findIndex(u => (u.username || u.email) === key && (u.role || 'admin') === 'admin');
+      if (idx >= 0) {
+        users[idx].fname = fname;
+        users[idx].lname = lname;
+        users[idx].phone = phone;
+        saveUsers(users);
+        const updated = { ...s, fname, lname, phone };
+        localStorage.setItem('pgs_session', JSON.stringify(updated));
+        setUserChip(updated);
+      }
+      closeProfileModal();
+    }
+
+    function openLogoutConfirm() {
+      const m = document.getElementById('logout-confirm-modal');
+      if (m) m.classList.add('active');
+    }
+
+    function closeLogoutConfirm() {
+      const m = document.getElementById('logout-confirm-modal');
+      if (m) m.classList.remove('active');
+    }
+
+    function performLogout() {
+      localStorage.removeItem('pgs_session');
+      window.location.href = 'grooming-shop.html';
+    }
+
+    function showSection(key, btn) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const el = document.getElementById('page-' + key);
+      if (el) el.classList.add('active');
+
+      const sectionKey = (btn && btn.getAttribute('data-section')) || key;
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll(`.nav-tab[data-section="${sectionKey}"]`).forEach(t => t.classList.add('active'));
+
+      if (key === 'dashboard') {
+        renderAdminNotifications();
+        renderAdminKpis();
+      }
+      if (key === 'appointments') renderAdminAppointments();
+      if (key === 'records') renderAdminRecords();
+      if (key === 'reports') renderAdminReports();
+    }
+
+    function loadAppointments() {
+      try {
+        const raw = localStorage.getItem(APPTS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.map(a => ({
+          ...a,
+          dateObj: a.dateObj ? new Date(a.dateObj) : (a.date ? new Date(a.date + 'T12:00:00') : new Date()),
+        })) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function loadAdminNotifications() {
+      try {
+        const raw = localStorage.getItem(ADMIN_NOTIFY_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveAdminNotifications(items) {
+      localStorage.setItem(ADMIN_NOTIFY_KEY, JSON.stringify(Array.isArray(items) ? items : []));
+    }
+
+    function dismissAdminNotification(index) {
+      const items = loadAdminNotifications();
+      items.splice(index, 1);
+      saveAdminNotifications(items);
+      renderAdminNotifications();
+    }
+
+    function renderAdminNotifications() {
+      const wrap = document.getElementById('admin-notify-wrap');
+      if (!wrap) return;
+      const items = loadAdminNotifications();
+      if (!items.length) {
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.innerHTML = `
+        <div class="staff-notify-bar" style="margin-bottom:20px">
+          <strong>Staff alerts</strong>
+          ${items.map((it, i) => `
+            <div class="staff-notify-item">
+              <div><strong>${it.title || 'Alert'}</strong><br><span style="color:#555">${it.body || ''}</span></div>
+              <button type="button" class="staff-notify-dismiss" onclick="dismissAdminNotification(${i})">Dismiss</button>
+            </div>
+          `).join('')}
+        </div>`;
+    }
+
+    function formatDate(dateObj) {
+      try {
+        return dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      } catch {
+        return '';
+      }
+    }
+
+    function formatDateKey(iso) {
+      if (!iso || typeof iso !== 'string') return '—';
+      try {
+        const d = new Date(iso + 'T12:00:00');
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      } catch {
+        return iso;
+      }
+    }
+
+    function escapeHtml(str) {
+      const d = document.createElement('div');
+      d.textContent = str == null ? '' : String(str);
+      return d.innerHTML;
+    }
+
+    function customerApptStats(appts) {
+      const by = {};
+      appts.forEach(a => {
+        const key = a.user || 'Unknown';
+        if (!by[key]) by[key] = { count: 0, total: 0, lastDate: '', active: 0, pets: new Set() };
+        by[key].count += 1;
+        by[key].total += Number(a.price) || 0;
+        const d = a.date || '';
+        if (d > (by[key].lastDate || '')) by[key].lastDate = d;
+        if (a.status === 'pending' || a.status === 'upcoming') by[key].active += 1;
+        if (a.petName) by[key].pets.add(a.petName);
+      });
+      Object.keys(by).forEach(k => {
+        by[k].petsList = [...by[k].pets].join(', ') || '—';
+      });
+      return by;
+    }
+
+    function adminCustomerSearchMatch(u, q) {
+      if (!q) return true;
+      const blob = [
+        u.username, u.email, u.fname, u.lname, u.phone,
+        `${u.fname || ''} ${u.lname || ''}`,
+      ].join(' ').toLowerCase();
+      return blob.includes(q);
+    }
+
+    function getServiceTitle(a) {
+      if (Array.isArray(a.serviceIcons) && Array.isArray(a.serviceNames) && a.serviceNames.length) {
+        return a.serviceIcons.map((ic, i) => `${ic} ${a.serviceNames[i] || ''}`.trim()).join(' + ');
+      }
+      if (a.serviceIcon && a.serviceName) return `${a.serviceIcon} ${a.serviceName}`;
+      return '🐾 Services';
+    }
+
+    function renderAdminAppointments() {
+      const container = document.getElementById('admin-appt-list-container');
+      if (!container) return;
+
+      const appts = loadAppointments().filter(a => a.status === 'pending' || a.status === 'upcoming');
+      if (!appts.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <span>📋</span>
+            <h3>No active appointments</h3>
+            <p>New bookings will appear here. Completed and cancelled appointments are listed under History.</p>
+          </div>`;
+        return;
+      }
+
+      // Upcoming first, newest first
+      appts.sort((a, b) => {
+        const aT = (a.status === 'upcoming') ? 0 : 1;
+        const bT = (b.status === 'upcoming') ? 0 : 1;
+        if (aT !== bT) return aT - bT;
+        return (b.dateObj?.getTime?.() || 0) - (a.dateObj?.getTime?.() || 0);
+      });
+
+      const allUsers = loadUsers();
+      container.innerHTML = `<div class="appt-list">` + appts.map(a => {
+        const d = a.dateObj instanceof Date ? a.dateObj : new Date(a.dateObj || Date.now());
+        const day = d.getDate();
+        const month = d.toLocaleDateString('en-US', { month: 'short' });
+        const badgeClass = a.status === 'pending' ? 'badge-pending' : a.status === 'upcoming' ? 'badge-upcoming' : a.status === 'completed' ? 'badge-completed' : 'badge-cancelled';
+        const serviceTitle = getServiceTitle(a);
+        const uname = a.user || '—';
+        const cu = allUsers.find(u => (u.username || u.email) === a.user && (u.role || 'customer') === 'customer');
+        const cname = cu ? `${cu.fname || ''} ${cu.lname || ''}`.trim() : '';
+        const cphone = cu && cu.phone ? escapeHtml(cu.phone) : '';
+        const cmail = cu && cu.email && String(cu.email).includes('@') ? escapeHtml(cu.email) : '';
+        const custLine = cname
+          ? `${escapeHtml(cname)} <span style="color:#888">(@${escapeHtml(uname)})</span>`
+          : escapeHtml(uname);
+        const subBits = [cphone && `📞 ${cphone}`, cmail && `✉️ ${cmail}`].filter(Boolean).join(' · ');
+        const price = (typeof a.price === 'number') ? a.price : (Number(a.price) || 0);
+        const duration = a.totalMinutes ? `${a.totalMinutes} min` : '—';
+        const time = a.time || '—';
+        const dateStr = formatDate(d);
+        return `
+          <div class="appt-item">
+            <div class="appt-date-badge">
+              <div class="day">${day}</div>
+              <div class="month">${month}</div>
+            </div>
+            <div class="appt-info">
+              <h4>${escapeHtml(serviceTitle)} — ${escapeHtml(a.petName || 'Pet')}</h4>
+              <p>${escapeHtml(a.petType || '—')} · ${escapeHtml(a.petSize || '—')} · ${dateStr} · ${escapeHtml(time)} · ${duration} · ₱${price}</p>
+              <p style="margin-top:6px">Customer: ${custLine}</p>
+              ${subBits ? `<p style="margin-top:4px;font-size:13px;color:#666">${subBits}</p>` : ''}
+            </div>
+            <span class="appt-badge ${badgeClass}">${escapeHtml(a.status || 'pending')}</span>
+          </div>`;
+      }).join('') + `</div>`;
+    }
+
+    function getTodayDateKey() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function renderAdminKpis() {
+      const appts = loadAppointments();
+      const today = getTodayDateKey();
+      const active = appts.filter(a => a.status === 'pending' || a.status === 'upcoming').length;
+      const doneToday = appts.filter(a => a.status === 'completed' && a.date === today).length;
+      const cancelledToday = appts.filter(a => a.status === 'cancelled' && a.date === today).length;
+      const activeEl = document.getElementById('kpi-active-count');
+      const doneEl = document.getElementById('kpi-completed-today');
+      const cancelEl = document.getElementById('kpi-cancelled-today');
+      if (activeEl) activeEl.textContent = `${active} active appointments`;
+      if (doneEl) doneEl.textContent = `${doneToday} completed today`;
+      if (cancelEl) cancelEl.textContent = `${cancelledToday} cancelled today`;
+    }
+
+    function renderAdminRecords() {
+      const appts = loadAppointments();
+      let users = loadUsers().filter(u => (u.role || 'customer') === 'customer');
+      const customerBody = document.getElementById('admin-customer-records-body');
+      const petBody = document.getElementById('admin-pet-records-body');
+      const cardsEl = document.getElementById('admin-customer-cards');
+      if (!customerBody || !petBody) return;
+
+      const searchEl = document.getElementById('admin-customer-search');
+      const q = (searchEl && searchEl.value || '').trim().toLowerCase();
+      if (q) users = users.filter(u => adminCustomerSearchMatch(u, q));
+
+      const usageByUser = customerApptStats(appts);
+
+      const colCount = 9;
+      if (!users.length) {
+        customerBody.innerHTML = `<tr><td colspan="${colCount}" style="text-align:center;color:#aaa">${q ? 'No customers match your search.' : 'No customer accounts yet. New sign-ups will appear here.'}</td></tr>`;
+        if (cardsEl) cardsEl.innerHTML = q ? '<p class="customer-cards-empty">No customers match your search.</p>' : '<p class="customer-cards-empty">No customer accounts yet.</p>';
+      } else {
+        customerBody.innerHTML = users.map(u => {
+          const key = u.username || u.email || 'Unknown';
+          const name = `${u.fname || ''} ${u.lname || ''}`.trim() || '—';
+          const phone = u.phone || '—';
+          const em = (u.email && String(u.email).includes('@')) ? u.email : '—';
+          const usage = usageByUser[key] || { count: 0, total: 0, lastDate: '', active: 0, petsList: '—' };
+          const last = usage.lastDate ? formatDateKey(usage.lastDate) : '—';
+          const since = u.createdAt ? formatDate(new Date(u.createdAt)) : '—';
+          return `<tr>
+            <td>${escapeHtml(key)}</td>
+            <td>${escapeHtml(name)}</td>
+            <td>${escapeHtml(em)}</td>
+            <td>${escapeHtml(phone)}</td>
+            <td>${usage.count}</td>
+            <td>${usage.active}</td>
+            <td>₱${usage.total}</td>
+            <td title="Member since ${escapeHtml(since)}">${escapeHtml(last)}</td>
+            <td>${escapeHtml(usage.petsList)}</td>
+          </tr>`;
+        }).join('');
+
+        if (cardsEl) {
+          cardsEl.innerHTML = users.map(u => {
+            const key = u.username || u.email || 'Unknown';
+            const name = `${u.fname || ''} ${u.lname || ''}`.trim() || '—';
+            const phone = u.phone || '—';
+            const em = (u.email && String(u.email).includes('@')) ? u.email : '—';
+            const usage = usageByUser[key] || { count: 0, total: 0, lastDate: '', active: 0, petsList: '—' };
+            const last = usage.lastDate ? formatDateKey(usage.lastDate) : '—';
+            const since = u.createdAt ? formatDate(new Date(u.createdAt)) : '—';
+            return `<article class="customer-card">
+              <div class="customer-card-head">
+                <strong>${escapeHtml(name)}</strong>
+                <span class="customer-card-user">@${escapeHtml(key)}</span>
+              </div>
+              <dl class="customer-card-dl">
+                <div><dt>Email</dt><dd>${escapeHtml(em)}</dd></div>
+                <div><dt>Phone</dt><dd>${escapeHtml(phone)}</dd></div>
+                <div><dt>Member since</dt><dd>${escapeHtml(since)}</dd></div>
+                <div><dt>Bookings</dt><dd>${usage.count} total · ${usage.active} active</dd></div>
+                <div><dt>Last booking</dt><dd>${escapeHtml(last)}</dd></div>
+                <div><dt>Pets seen</dt><dd>${escapeHtml(usage.petsList)}</dd></div>
+                <div><dt>Lifetime spend</dt><dd>₱${usage.total}</dd></div>
+              </dl>
+            </article>`;
+          }).join('');
+        }
+      }
+
+      const petsMap = {};
+      appts.forEach(a => {
+        const owner = a.user || 'Unknown';
+        const petKey = `${owner}__${a.petName || ''}__${a.petType || ''}`;
+        if (!petsMap[petKey]) {
+          petsMap[petKey] = {
+            petName: a.petName || '—',
+            petType: a.petType || '—',
+            petBreed: a.petBreed || '—',
+            petSize: a.petSize || '—',
+            owner,
+            servicesAvailed: 0,
+            totalCost: 0,
+          };
+        }
+        petsMap[petKey].servicesAvailed += 1;
+        petsMap[petKey].totalCost += Number(a.price) || 0;
+      });
+      const pets = Object.values(petsMap);
+      if (!pets.length) {
+        petBody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#aaa">No pet records yet.</td></tr>';
+      } else {
+        petBody.innerHTML = pets.map(p => `<tr>
+          <td>${p.petName}</td>
+          <td>${p.petType}</td>
+          <td>${p.petBreed}</td>
+          <td>${p.petSize}</td>
+          <td>${p.owner}</td>
+          <td>${p.servicesAvailed}</td>
+          <td>₱${p.totalCost}</td>
+        </tr>`).join('');
+      }
+    }
+
+    function clearAllRecords() {
+      const ok = confirm('This will permanently delete all appointment, report, and notification records. Continue?');
+      if (!ok) return;
+      localStorage.setItem(APPTS_STORAGE_KEY, JSON.stringify([]));
+      localStorage.setItem(ADMIN_NOTIFY_KEY, JSON.stringify([]));
+      localStorage.setItem(STAFF_NOTIFY_KEY, JSON.stringify([]));
+      localStorage.setItem(CUSTOMER_NOTIFY_KEY, JSON.stringify({}));
+      localStorage.setItem(BLOCKED_SLOTS_KEY, JSON.stringify([]));
+      localStorage.setItem(FULLY_BOOKED_DATES_KEY, JSON.stringify([]));
+      localStorage.setItem(BLOCKED_SLOTS_HISTORY_KEY, JSON.stringify([]));
+      renderAdminNotifications();
+      renderAdminKpis();
+      renderAdminAppointments();
+      renderAdminRecords();
+      renderAdminReports();
+      alert('All records were cleaned successfully.');
+    }
+
+    function renderAdminReports() {
+      const dateInput = document.getElementById('admin-report-date');
+      if (!dateInput) return;
+      const selectedDate = dateInput.value || getTodayDateKey();
+      if (!dateInput.value) dateInput.value = selectedDate;
+      const appts = loadAppointments().filter(a => a.date === selectedDate);
+      const total = appts.length;
+      const completed = appts.filter(a => a.status === 'completed');
+      const cancelled = appts.filter(a => a.status === 'cancelled').length;
+      const totalRevenue = completed.reduce((sum, a) => sum + (Number(a.price) || 0), 0);
+
+      const totalEl = document.getElementById('report-total-services');
+      const completedEl = document.getElementById('report-completed-services');
+      const cancelledEl = document.getElementById('report-cancelled-services');
+      const revenueEl = document.getElementById('report-total-revenue');
+      if (totalEl) totalEl.textContent = `${total} services`;
+      if (completedEl) completedEl.textContent = `${completed.length} completed`;
+      if (cancelledEl) cancelledEl.textContent = `${cancelled} cancelled`;
+      if (revenueEl) revenueEl.textContent = `Total Revenue: ₱${totalRevenue}`;
+    }
+
+    const session = requireRole('admin');
+    if (session) {
+      setUserChip(session);
+      renderAdminNotifications();
+      renderAdminKpis();
+      renderAdminAppointments();
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return;
+      renderAdminNotifications();
+      renderAdminKpis();
+      if (document.getElementById('page-appointments')?.classList.contains('active')) renderAdminAppointments();
+      if (document.getElementById('page-records')?.classList.contains('active')) renderAdminRecords();
+      if (document.getElementById('page-reports')?.classList.contains('active')) renderAdminReports();
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key !== APPTS_STORAGE_KEY && e.key !== ADMIN_NOTIFY_KEY && e.key !== USERS_STORAGE_KEY) return;
+      renderAdminNotifications();
+      renderAdminKpis();
+      if (document.getElementById('page-appointments')?.classList.contains('active')) renderAdminAppointments();
+      if (document.getElementById('page-records')?.classList.contains('active')) renderAdminRecords();
+      if (document.getElementById('page-reports')?.classList.contains('active')) renderAdminReports();
+    });
+  </script>
+</body>
+</html>

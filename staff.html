@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <title>Staff Dashboard — Furry Styles</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="grooming-shop.css" type="text/css" />
+</head>
+<body>
+  <div class="bg-decor"></div>
+
+  <div id="app">
+    <nav>
+      <div class="nav-brand">
+        <div class="nav-logo">
+          <img src="petfurry12345678.jpg" alt="Furry Styles logo">
+        </div>
+        <span>Furry Styles Pet Grooming</span>
+      </div>
+
+      <div class="nav-tabs">
+        <button type="button" class="nav-tab active" data-section="today" onclick="showSection('today', this)">Today</button>
+        <button type="button" class="nav-tab" data-section="desk" onclick="showSection('desk', this)">Appointments</button>
+        <button type="button" class="nav-tab" data-section="customers" onclick="showSection('customers', this)">Customers</button>
+        <button type="button" class="nav-tab" data-section="completed" onclick="showSection('completed', this)">History</button>
+      </div>
+
+      <div class="nav-right">
+        <div class="user-chip" onclick="openProfileModal()">
+          <div class="user-avatar" id="user-avatar">S</div>
+          <span id="user-name-display">Staff</span>
+        </div>
+        <button class="btn-logout" type="button" onclick="openLogoutConfirm()">Log out</button>
+      </div>
+    </nav>
+
+    <div class="mobile-tabs" aria-label="Main sections">
+      <button type="button" class="nav-tab active" data-section="today" onclick="showSection('today', this)">Today</button>
+      <button type="button" class="nav-tab" data-section="desk" onclick="showSection('desk', this)">Appts</button>
+      <button type="button" class="nav-tab" data-section="customers" onclick="showSection('customers', this)">Clients</button>
+      <button type="button" class="nav-tab" data-section="completed" onclick="showSection('completed', this)">History</button>
+    </div>
+
+    <div class="page active" id="page-today">
+      <div class="page-header">
+        <h2><span class="section-chip">📋</span>Staff Dashboard</h2>
+        <p>View upcoming grooming schedule (today + next days)</p>
+      </div>
+
+      <div id="staff-today-container"></div>
+    </div>
+
+    <div class="page" id="page-customers">
+      <div class="page-header">
+        <h2><span class="section-chip">👤</span>Customer directory</h2>
+        <p>Contact details for registered customers (same list as admin). Use this before calling or texting about an appointment.</p>
+      </div>
+      <div class="history-card">
+        <h3>All customers</h3>
+        <p style="font-size:14px;color:#888;margin:8px 0 14px">Search by name, username, email, or phone. Cards appear on narrow screens.</p>
+        <div class="form-group" style="margin-bottom:16px">
+          <label for="staff-customer-search">Find customer</label>
+          <input type="search" id="staff-customer-search" placeholder="Type to filter…" autocomplete="off" oninput="renderStaffCustomers()" />
+        </div>
+        <div class="customer-records-desktop staff-table-wrap" style="margin-top:0;margin-bottom:0">
+          <table class="staff-appt-table">
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Full name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Bookings</th>
+                <th>Active</th>
+                <th>Total ₱</th>
+                <th>Last visit</th>
+                <th>Pets</th>
+              </tr>
+            </thead>
+            <tbody id="staff-customer-records-body"></tbody>
+          </table>
+        </div>
+        <div id="staff-customer-cards" class="customer-cards-mobile" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="page" id="page-desk">
+      <div class="page-header">
+        <h2><span class="section-chip">🗂️</span>Appointments &amp; schedule</h2>
+        <p>See bookings, block times when you’re not available, and customer cancellations</p>
+      </div>
+
+      <div id="staff-notify-wrap"></div>
+
+      <h3 style="font-family:'Playfair Display',serif;font-size:20px;color:var(--warm-brown);margin-bottom:12px">Active appointments</h3>
+      <p style="font-size:14px;color:#888;margin:-6px 0 12px">Completed and cancelled bookings appear under History.</p>
+      <div class="staff-table-wrap">
+        <table class="staff-appt-table" id="staff-appt-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Customer</th>
+              <th>Pet</th>
+              <th>Services</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="staff-appt-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="staff-block-card">
+        <h3 style="font-family:'Playfair Display',serif;font-size:20px;color:var(--warm-brown);margin-bottom:8px">Block time (staff not available)</h3>
+        <p style="font-size:14px;color:#888;margin-bottom:14px">Customers will see “Staff not available” for checked slots on this date.</p>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="block-date" />
+        </div>
+        <div class="form-group" style="margin-bottom:10px">
+          <label style="display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-size:14px">
+            <input type="checkbox" id="full-day-booked" onchange="renderBlockSlotCheckboxes()">
+            Close selected date (Fully booked)
+          </label>
+        </div>
+        <div class="staff-block-slots" id="block-slots-checks"></div>
+        <div class="form-group" style="margin-top:14px">
+          <label>Reason (saved with this block; shown in history after the date passes)</label>
+          <input type="text" id="block-reason" maxlength="240" placeholder="e.g. Break, appointment off-site" />
+        </div>
+        <div class="form-nav" style="margin-top:18px">
+          <button class="btn-next" type="button" onclick="saveBlockedSlotsForDate()">Save blocked slots</button>
+        </div>
+        <div style="margin-top:16px">
+          <h4 style="font-size:14px;color:var(--warm-brown);margin-bottom:8px">Blocked schedule overview</h4>
+          <div id="blocked-overview" style="font-size:13px;color:#666"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-completed">
+      <div class="page-header">
+        <h2><span class="section-chip">🕘</span>History</h2>
+        <p>View completed and cancelled appointments</p>
+        <div class="form-nav" style="margin-top:18px">
+          <button class="btn-next" type="button" id="history-toggle-btn" onclick="toggleHistoryView()">Show History</button>
+        </div>
+      </div>
+      <div id="history-content" style="display:none">
+        <h3 style="font-family:'Playfair Display',serif;font-size:20px;color:var(--warm-brown);margin-bottom:10px">Completed</h3>
+        <div id="staff-completed-container"></div>
+        <h3 style="font-family:'Playfair Display',serif;font-size:20px;color:var(--warm-brown);margin:20px 0 10px">Cancelled</h3>
+        <div id="staff-cancelled-container"></div>
+        <h3 style="font-family:'Playfair Display',serif;font-size:20px;color:var(--warm-brown);margin:28px 0 10px">Blocked slots (archived)</h3>
+        <p style="font-size:14px;color:#888;margin-bottom:10px">Past block dates are removed from the schedule and listed here with your reason.</p>
+        <div id="blocked-slots-history-wrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="logout-confirm-modal">
+    <div class="modal profile-card" style="max-width:420px">
+      <h3>Log out</h3>
+      <table class="logout-confirm-table" style="width:100%;border-collapse:collapse;margin:14px 0;font-size:15px">
+        <tbody>
+          <tr>
+            <td style="padding:12px 10px;border:1px solid #e8dfd4;background:#faf7f4;color:var(--warm-brown)">Are you sure you want to log out?</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="form-nav" style="margin-top:8px">
+        <button class="btn-back" type="button" onclick="closeLogoutConfirm()">Stay signed in</button>
+        <button class="btn-next" type="button" onclick="performLogout()">Yes, log out</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="profile-modal">
+    <div class="modal profile-card">
+      <h3>Staff Profile</h3>
+      <div class="profile-row"><span class="k">Role</span><span class="v" id="profile-role">staff</span></div>
+      <div class="profile-row"><span class="k">Username</span><span class="v" id="profile-username">-</span></div>
+      <div class="profile-edit-group">
+        <label>First Name</label>
+        <input type="text" id="profile-fname-input" maxlength="24">
+      </div>
+      <div class="profile-edit-group">
+        <label>Last Name</label>
+        <input type="text" id="profile-lname-input" maxlength="24">
+      </div>
+      <div class="profile-edit-group">
+        <label>Phone</label>
+        <input type="text" id="profile-phone-input" maxlength="24">
+      </div>
+      <div class="profile-row"><span class="k">Staff ID</span><span class="v" id="profile-id">FS-STAFF-001</span></div>
+      <div class="form-nav" style="margin-top:18px">
+        <button class="btn-back profile-save-btn" type="button" onclick="saveProfileChanges()">Save</button>
+        <button class="btn-next" type="button" onclick="closeProfileModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const APPTS_STORAGE_KEY = 'pgs_appointments';
+    const USERS_STORAGE_KEY = 'pgs_users';
+    const BLOCKED_SLOTS_KEY = 'pgs_staff_blocked_slots';
+    const FULLY_BOOKED_DATES_KEY = 'pgs_staff_fully_booked_dates';
+    const BLOCKED_SLOTS_HISTORY_KEY = 'pgs_staff_blocked_slots_history';
+    const STAFF_NOTIFY_KEY = 'pgs_staff_notifications';
+    const CUSTOMER_NOTIFY_KEY = 'pgs_customer_notifications';
+    const ADMIN_NOTIFY_KEY = 'pgs_admin_notifications';
+    const STANDARD_TIMES = ['9:00 AM','10:00 AM','11:00 AM','1:00 PM','2:00 PM','3:00 PM','4:00 PM','5:00 PM'];
+
+    function getSession() {
+      try { return JSON.parse(localStorage.getItem('pgs_session') || 'null'); }
+      catch { return null; }
+    }
+
+    function requireRole(role) {
+      const s = getSession();
+      if (!s || s.role !== role) {
+        window.location.href = 'grooming-shop.html';
+        return null;
+      }
+      return s;
+    }
+
+    function setUserChip(session) {
+      const name = (session.fname || 'Staff').trim();
+      document.getElementById('user-name-display').textContent = name;
+      document.getElementById('user-avatar').textContent = name[0]?.toUpperCase?.() || 'S';
+    }
+
+    function openProfileModal() {
+      const s = getSession();
+      if (!s) return;
+      document.getElementById('profile-role').textContent = s.role || 'staff';
+      document.getElementById('profile-username').textContent = s.username || s.email || '-';
+      document.getElementById('profile-fname-input').value = s.fname || '';
+      document.getElementById('profile-lname-input').value = s.lname || '';
+      document.getElementById('profile-phone-input').value = s.phone || '';
+      document.getElementById('profile-modal').classList.add('active');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profile-modal').classList.remove('active');
+    }
+
+    function loadUsers() {
+      try {
+        const raw = localStorage.getItem(USERS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch { return []; }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(Array.isArray(users) ? users : []));
+    }
+
+    function saveProfileChanges() {
+      const s = getSession();
+      if (!s) return;
+      const fname = (document.getElementById('profile-fname-input').value || '').trim();
+      const lname = (document.getElementById('profile-lname-input').value || '').trim();
+      const phone = (document.getElementById('profile-phone-input').value || '').trim();
+      const users = loadUsers();
+      const key = s.username || s.email;
+      const idx = users.findIndex(u => (u.username || u.email) === key && (u.role || 'staff') === 'staff');
+      if (idx >= 0) {
+        users[idx].fname = fname;
+        users[idx].lname = lname;
+        users[idx].phone = phone;
+        saveUsers(users);
+        const updated = { ...s, fname, lname, phone };
+        localStorage.setItem('pgs_session', JSON.stringify(updated));
+        setUserChip(updated);
+      }
+      closeProfileModal();
+    }
+
+    function openLogoutConfirm() {
+      const m = document.getElementById('logout-confirm-modal');
+      if (m) m.classList.add('active');
+    }
+
+    function closeLogoutConfirm() {
+      const m = document.getElementById('logout-confirm-modal');
+      if (m) m.classList.remove('active');
+    }
+
+    function performLogout() {
+      localStorage.removeItem('pgs_session');
+      window.location.href = 'grooming-shop.html';
+    }
+
+    function showSection(key, btn) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const el = document.getElementById('page-' + key);
+      if (el) el.classList.add('active');
+
+      const sectionKey = (btn && btn.getAttribute('data-section')) || key;
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll(`.nav-tab[data-section="${sectionKey}"]`).forEach(t => t.classList.add('active'));
+
+      if (key === 'today') renderToday();
+      if (key === 'desk') renderStaffDesk();
+      if (key === 'customers') renderStaffCustomers();
+      if (key === 'completed') renderCompleted();
+    }
+
+    function toggleHistoryView() {
+      const content = document.getElementById('history-content');
+      const btn = document.getElementById('history-toggle-btn');
+      if (!content || !btn) return;
+      const visible = content.style.display !== 'none';
+      content.style.display = visible ? 'none' : 'block';
+      btn.textContent = visible ? 'Show History' : 'Hide History';
+    }
+
+    function loadAppointments() {
+      try {
+        const raw = localStorage.getItem(APPTS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.map(a => ({
+          ...a,
+          dateObj: a.dateObj ? new Date(a.dateObj) : (a.date ? new Date(a.date + 'T12:00:00') : new Date()),
+        })) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveAppointmentsToStorage(appts) {
+      const serializable = (Array.isArray(appts) ? appts : []).map(a => ({
+        ...a,
+        dateObj: a.dateObj instanceof Date ? a.dateObj.toISOString() : a.dateObj,
+      }));
+      localStorage.setItem(APPTS_STORAGE_KEY, JSON.stringify(serializable));
+    }
+
+    function loadStaffNotifications() {
+      try {
+        const raw = localStorage.getItem(STAFF_NOTIFY_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function pushCustomerNotification(username, entry) {
+      if (!username) return;
+      try {
+        const raw = localStorage.getItem(CUSTOMER_NOTIFY_KEY);
+        const all = raw ? JSON.parse(raw) : {};
+        if (!all[username] || !Array.isArray(all[username])) all[username] = [];
+        all[username].unshift({ ...entry, ts: Date.now() });
+        all[username] = all[username].slice(0, 50);
+        localStorage.setItem(CUSTOMER_NOTIFY_KEY, JSON.stringify(all));
+      } catch {}
+    }
+
+    function escapeHtml(str) {
+      const d = document.createElement('div');
+      d.textContent = str == null ? '' : String(str);
+      return d.innerHTML;
+    }
+
+    function formatDate(dateObj) {
+      try {
+        return dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      } catch {
+        return '';
+      }
+    }
+
+    function formatDateKey(iso) {
+      if (!iso || typeof iso !== 'string') return '—';
+      try {
+        const d = new Date(iso + 'T12:00:00');
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      } catch {
+        return iso;
+      }
+    }
+
+    function customerApptStats(appts) {
+      const by = {};
+      appts.forEach(a => {
+        const key = a.user || 'Unknown';
+        if (!by[key]) by[key] = { count: 0, total: 0, lastDate: '', active: 0, pets: new Set() };
+        by[key].count += 1;
+        by[key].total += Number(a.price) || 0;
+        const d = a.date || '';
+        if (d > (by[key].lastDate || '')) by[key].lastDate = d;
+        if (a.status === 'pending' || a.status === 'upcoming') by[key].active += 1;
+        if (a.petName) by[key].pets.add(a.petName);
+      });
+      Object.keys(by).forEach(k => {
+        by[k].petsList = [...by[k].pets].join(', ') || '—';
+      });
+      return by;
+    }
+
+    function staffCustomerSearchMatch(u, q) {
+      if (!q) return true;
+      const blob = [
+        u.username, u.email, u.fname, u.lname, u.phone,
+        `${u.fname || ''} ${u.lname || ''}`,
+      ].join(' ').toLowerCase();
+      return blob.includes(q);
+    }
+
+    function renderStaffCustomers() {
+      const appts = loadAppointments();
+      let users = loadUsers().filter(u => (u.role || 'customer') === 'customer');
+      const customerBody = document.getElementById('staff-customer-records-body');
+      const cardsEl = document.getElementById('staff-customer-cards');
+      if (!customerBody) return;
+
+      const searchEl = document.getElementById('staff-customer-search');
+      const q = (searchEl && searchEl.value || '').trim().toLowerCase();
+      if (q) users = users.filter(u => staffCustomerSearchMatch(u, q));
+
+      const usageByUser = customerApptStats(appts);
+      const colCount = 9;
+
+      if (!users.length) {
+        customerBody.innerHTML = `<tr><td colspan="${colCount}" style="text-align:center;color:#aaa">${q ? 'No customers match your search.' : 'No customer accounts yet.'}</td></tr>`;
+        if (cardsEl) cardsEl.innerHTML = q ? '<p class="customer-cards-empty">No customers match your search.</p>' : '<p class="customer-cards-empty">No customer accounts yet.</p>';
+        return;
+      }
+
+      customerBody.innerHTML = users.map(u => {
+        const key = u.username || u.email || 'Unknown';
+        const name = `${u.fname || ''} ${u.lname || ''}`.trim() || '—';
+        const phone = u.phone || '—';
+        const em = (u.email && String(u.email).includes('@')) ? u.email : '—';
+        const usage = usageByUser[key] || { count: 0, total: 0, lastDate: '', active: 0, petsList: '—' };
+        const last = usage.lastDate ? formatDateKey(usage.lastDate) : '—';
+        const since = u.createdAt ? formatDate(new Date(u.createdAt)) : '—';
+        return `<tr>
+          <td>${escapeHtml(key)}</td>
+          <td>${escapeHtml(name)}</td>
+          <td>${escapeHtml(em)}</td>
+          <td>${escapeHtml(phone)}</td>
+          <td>${usage.count}</td>
+          <td>${usage.active}</td>
+          <td>₱${usage.total}</td>
+          <td title="Member since ${escapeHtml(since)}">${escapeHtml(last)}</td>
+          <td>${escapeHtml(usage.petsList)}</td>
+        </tr>`;
+      }).join('');
+
+      if (cardsEl) {
+        cardsEl.innerHTML = users.map(u => {
+          const key = u.username || u.email || 'Unknown';
+          const name = `${u.fname || ''} ${u.lname || ''}`.trim() || '—';
+          const phone = u.phone || '—';
+          const em = (u.email && String(u.email).includes('@')) ? u.email : '—';
+          const usage = usageByUser[key] || { count: 0, total: 0, lastDate: '', active: 0, petsList: '—' };
+          const last = usage.lastDate ? formatDateKey(usage.lastDate) : '—';
+          const since = u.createdAt ? formatDate(new Date(u.createdAt)) : '—';
+          return `<article class="customer-card">
+            <div class="customer-card-head">
+              <strong>${escapeHtml(name)}</strong>
+              <span class="customer-card-user">@${escapeHtml(key)}</span>
+            </div>
+            <dl class="customer-card-dl">
+              <div><dt>Email</dt><dd>${escapeHtml(em)}</dd></div>
+              <div><dt>Phone</dt><dd>${escapeHtml(phone)}</dd></div>
+              <div><dt>Member since</dt><dd>${escapeHtml(since)}</dd></div>
+              <div><dt>Bookings</dt><dd>${usage.count} total · ${usage.active} active</dd></div>
+              <div><dt>Last booking</dt><dd>${escapeHtml(last)}</dd></div>
+              <div><dt>Pets seen</dt><dd>${escapeHtml(usage.petsList)}</dd></div>
+              <div><dt>Lifetime spend</dt><dd>₱${usage.total}</dd></div>
+            </dl>
+          </article>`;
+        }).join('');
+      }
+    }
+
+    function renderStaffNotifications() {
+      const wrap = document.getElementById('staff-notify-wrap');
+      if (!wrap) return;
+      const items = loadStaffNotifications();
+      if (!items.length) {
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.innerHTML = `
+        <div class="staff-notify-bar">
+          <strong>Alerts</strong>
+          ${items.map((it, i) => `
+            <div class="staff-notify-item">
+              <div><strong>${escapeHtml(it.title || 'Notice')}</strong><br><span style="color:#555">${escapeHtml(it.body || '')}</span></div>
+              <button type="button" class="staff-notify-dismiss" onclick="dismissNotification(${i})">Dismiss</button>
+            </div>
+          `).join('')}
+        </div>`;
+    }
+
+    function dismissNotification(index) {
+      const items = loadStaffNotifications();
+      items.splice(index, 1);
+      localStorage.setItem(STAFF_NOTIFY_KEY, JSON.stringify(items));
+      renderStaffNotifications();
+    }
+
+    function renderStaffAppointmentsTable() {
+      const tbody = document.getElementById('staff-appt-tbody');
+      if (!tbody) return;
+      const appts = loadAppointments()
+        .filter(a => a.status === 'pending' || a.status === 'upcoming')
+        .slice()
+        .sort((a, b) => (b.dateObj?.getTime?.() || 0) - (a.dateObj?.getTime?.() || 0));
+      if (!appts.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="padding:28px;text-align:center;color:#aaa">No active appointments. Completed and cancelled visits are in History.</td></tr>`;
+        return;
+      }
+      const custRows = loadUsers();
+      tbody.innerHTML = appts.map(a => {
+        const d = a.dateObj instanceof Date ? a.dateObj : new Date(a.dateObj || Date.now());
+        const ds = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        const svc = getServiceTitle(a);
+        const price = (typeof a.price === 'number') ? a.price : (Number(a.price) || 0);
+        const acceptBtn = a.status === 'pending'
+          ? `<button type="button" class="btn-book btn-sm" onclick="acceptAppointment(${a.id})">Accept</button>`
+          : '';
+        const doneBtn = a.status === 'upcoming'
+          ? `<button type="button" class="btn-book btn-sm" onclick="markAppointmentComplete(${a.id})">Done</button>`
+          : '';
+        const cancelBtn = (a.status === 'pending' || a.status === 'upcoming')
+          ? `<button type="button" class="btn-cancel-appt btn-sm" onclick="staffCancelAppointment(${a.id})">Cancel</button>`
+          : '';
+        const action = (acceptBtn || doneBtn || cancelBtn) ? `${acceptBtn}${doneBtn}${cancelBtn}` : '—';
+        const uname = a.user || '—';
+        const cu = custRows.find(u => (u.username || u.email) === a.user && (u.role || 'customer') === 'customer');
+        const cname = cu ? `${cu.fname || ''} ${cu.lname || ''}`.trim() : '';
+        const cphone = cu && cu.phone ? escapeHtml(cu.phone) : '';
+        const cmail = cu && cu.email && String(cu.email).includes('@') ? escapeHtml(cu.email) : '';
+        const custMain = cname
+          ? `${escapeHtml(cname)}<br><span class="staff-appt-sub">${escapeHtml(uname)}</span>`
+          : escapeHtml(uname);
+        const custSub = [cphone && `📞 ${cphone}`, cmail && `✉️ ${cmail}`].filter(Boolean).join('<br>');
+        const custCell = custSub ? `${custMain}<div class="staff-appt-contact">${custSub}</div>` : custMain;
+        return `
+          <tr>
+            <td>${ds}</td>
+            <td>${escapeHtml(a.time || '—')}</td>
+            <td class="staff-appt-customer">${custCell}</td>
+            <td>${escapeHtml(a.petName || '—')}</td>
+            <td>${escapeHtml(svc)}</td>
+            <td>₱${price}</td>
+            <td>${escapeHtml(a.status || '—')}</td>
+            <td>${action}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function markAppointmentComplete(id) {
+      const appts = loadAppointments();
+      const a = appts.find(x => x.id === id);
+      if (a && a.status === 'upcoming') {
+        a.status = 'completed';
+        a.completedAt = Date.now();
+        saveAppointmentsToStorage(appts);
+        renderStaffDesk();
+        renderToday();
+        renderCompleted();
+      }
+    }
+
+    function acceptAppointment(id) {
+      const appts = loadAppointments();
+      const a = appts.find(x => x.id === id);
+      if (a && a.status === 'pending') {
+        a.status = 'upcoming';
+        saveAppointmentsToStorage(appts);
+        pushCustomerNotification(a.user, {
+          title: 'Appointment accepted',
+          body: `Your appointment on ${a.date} at ${a.time} was accepted by staff.`,
+        });
+        renderStaffDesk();
+        renderToday();
+        renderCompleted();
+      }
+    }
+
+    function staffCancelAppointment(id) {
+      const appts = loadAppointments();
+      const a = appts.find(x => x.id === id);
+      if (!a) return;
+      if (a.status === 'completed') {
+        alert('Completed appointments cannot be cancelled.');
+        return;
+      }
+      if (a.status === 'cancelled') {
+        alert('Appointment is already cancelled.');
+        return;
+      }
+      const reason = prompt('Cancel reason (urgent/emergency):', 'Urgent / emergency');
+      if (reason === null) return;
+      a.status = 'cancelled';
+      a.cancelledBy = 'staff';
+      a.cancelReason = (reason || 'Urgent / emergency').trim();
+      saveAppointmentsToStorage(appts);
+      pushCustomerNotification(a.user, {
+        title: 'Appointment cancelled',
+        body: `Your appointment on ${a.date} at ${a.time} was cancelled by staff. Reason: ${a.cancelReason}`,
+      });
+      renderStaffDesk();
+      renderToday();
+      renderCompleted();
+    }
+
+    function loadBlockedSlots() {
+      try {
+        const raw = localStorage.getItem(BLOCKED_SLOTS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveBlockedSlotsStore(all) {
+      localStorage.setItem(BLOCKED_SLOTS_KEY, JSON.stringify(Array.isArray(all) ? all : []));
+    }
+
+    function loadFullyBookedDates() {
+      try {
+        const raw = localStorage.getItem(FULLY_BOOKED_DATES_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveFullyBookedDates(arr) {
+      localStorage.setItem(FULLY_BOOKED_DATES_KEY, JSON.stringify(Array.isArray(arr) ? arr : []));
+    }
+
+    function loadBlockedSlotsHistory() {
+      try {
+        const raw = localStorage.getItem(BLOCKED_SLOTS_HISTORY_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveBlockedSlotsHistory(arr) {
+      localStorage.setItem(BLOCKED_SLOTS_HISTORY_KEY, JSON.stringify(Array.isArray(arr) ? arr : []));
+    }
+
+    function localDateKey(d) {
+      const x = d instanceof Date ? d : new Date(d);
+      const y = x.getFullYear();
+      const m = String(x.getMonth() + 1).padStart(2, '0');
+      const day = String(x.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    /** Move block dates before today into history, then remove from active lists. */
+    function pruneExpiredBlockedSlots() {
+      const todayKey = localDateKey(new Date());
+      let blocked = loadBlockedSlots();
+      let fullDays = loadFullyBookedDates().slice();
+      const dates = Array.from(new Set([
+        ...blocked.map(b => b.date),
+        ...fullDays,
+      ])).filter(Boolean);
+      const expired = dates.filter(d => d < todayKey);
+      if (!expired.length) return;
+
+      const history = loadBlockedSlotsHistory();
+      expired.sort();
+      for (const date of expired) {
+        const isFull = fullDays.includes(date);
+        const rows = blocked.filter(b => b.date === date);
+        const times = rows.map(b => b.time).filter(Boolean);
+        const reasons = [...new Set(rows.map(b => (b.reason || '').trim()).filter(Boolean))];
+        const reasonText = reasons.length
+          ? reasons.join('; ')
+          : (isFull ? 'Fully booked (no reason recorded)' : 'No reason recorded');
+        history.unshift({
+          date,
+          fullDay: isFull,
+          times: times.slice().sort(),
+          reason: reasonText,
+          archivedAt: Date.now(),
+        });
+        blocked = blocked.filter(b => b.date !== date);
+        fullDays = fullDays.filter(d => d !== date);
+      }
+      saveBlockedSlotsStore(blocked);
+      saveFullyBookedDates(fullDays);
+      saveBlockedSlotsHistory(history.slice(0, 200));
+    }
+
+    function renderBlockedSlotsHistory() {
+      const el = document.getElementById('blocked-slots-history-wrap');
+      if (!el) return;
+      const rows = loadBlockedSlotsHistory();
+      if (!rows.length) {
+        el.innerHTML = '<p style="font-size:14px;color:#aaa">No archived blocked slots yet.</p>';
+        return;
+      }
+      el.innerHTML = `
+        <div class="staff-table-wrap">
+          <table class="staff-appt-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Blocked Slots</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(r => {
+                const scope = r.fullDay
+                  ? 'Full day'
+                  : (Array.isArray(r.times) && r.times.length ? escapeHtml(r.times.join(', ')) : '—');
+                return `<tr>
+                  <td>${escapeHtml(r.date || '—')}</td>
+                  <td>${scope}</td>
+                  <td>${escapeHtml(r.reason || '—')}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    function pushAdminNotification(entry) {
+      try {
+        const raw = localStorage.getItem(ADMIN_NOTIFY_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        const next = Array.isArray(arr) ? arr : [];
+        next.unshift({ ...entry, ts: Date.now() });
+        localStorage.setItem(ADMIN_NOTIFY_KEY, JSON.stringify(next.slice(0, 100)));
+      } catch {}
+    }
+
+    function initBlockDateInput() {
+      const inp = document.getElementById('block-date');
+      if (!inp) return;
+      const t = new Date();
+      inp.min = t.toISOString().split('T')[0];
+      if (!inp.value) inp.value = t.toISOString().split('T')[0];
+      inp.onchange = () => renderBlockSlotCheckboxes();
+    }
+
+    function renderBlockSlotCheckboxes() {
+      const date = document.getElementById('block-date')?.value;
+      const wrap = document.getElementById('block-slots-checks');
+      if (!wrap || !date) return;
+      const fullDayInput = document.getElementById('full-day-booked');
+      const blockedTimes = loadBlockedSlots().filter(b => b.date === date).map(b => b.time);
+      const fullyBooked = loadFullyBookedDates().includes(date);
+      if (fullDayInput) fullDayInput.checked = fullyBooked;
+      wrap.innerHTML = STANDARD_TIMES.map(time => {
+        const chk = blockedTimes.includes(time) ? 'checked' : '';
+        return `<label><input type="checkbox" data-block-time="${time.replace(/"/g, '&quot;')}" ${chk} ${fullyBooked ? 'disabled' : ''} /> ${escapeHtml(time)}</label>`;
+      }).join('');
+    }
+
+    function saveBlockedSlotsForDate() {
+      const date = document.getElementById('block-date')?.value;
+      if (!date) {
+        alert('Pick a date.');
+        return;
+      }
+      const fullDay = !!document.getElementById('full-day-booked')?.checked;
+      let all = loadBlockedSlots().filter(b => b.date !== date);
+      let fullDays = loadFullyBookedDates().filter(d => d !== date);
+      const reason = (document.getElementById('block-reason')?.value || '').trim();
+      if (fullDay) {
+        fullDays.push(date);
+        STANDARD_TIMES.forEach(time => all.push({ date, time, ...(reason ? { reason } : {}) }));
+      } else {
+        document.querySelectorAll('#block-slots-checks input[type="checkbox"]:checked').forEach(cb => {
+          const time = cb.getAttribute('data-block-time');
+          if (time) all.push({ date, time, ...(reason ? { reason } : {}) });
+        });
+      }
+      saveBlockedSlotsStore(all);
+      saveFullyBookedDates(fullDays);
+      const actor = getSession()?.username || getSession()?.fname || 'Staff';
+      const blockedTimes = all.filter(b => b.date === date).map(b => b.time);
+      const mode = fullDay ? 'Fully booked' : `${blockedTimes.length} blocked slot(s)`;
+      pushAdminNotification({
+        type: 'staff-blocked-schedule',
+        title: 'Staff blocked schedule',
+        body: `${actor} updated ${date}: ${mode}.`,
+      });
+      alert('Blocked slots saved. Customers will not be able to book these times.');
+      const reasonInp = document.getElementById('block-reason');
+      if (reasonInp) reasonInp.value = '';
+      renderBlockSlotCheckboxes();
+    }
+
+    function renderStaffDesk() {
+      pruneExpiredBlockedSlots();
+      renderStaffNotifications();
+      renderStaffAppointmentsTable();
+      initBlockDateInput();
+      renderBlockSlotCheckboxes();
+      renderBlockedOverview();
+    }
+
+    function renderBlockedOverview() {
+      const el = document.getElementById('blocked-overview');
+      if (!el) return;
+      const blocked = loadBlockedSlots();
+      const fullDays = loadFullyBookedDates().slice().sort();
+      if (!blocked.length && !fullDays.length) {
+        el.innerHTML = 'No blocked dates or slots yet.';
+        return;
+      }
+
+      const grouped = {};
+      blocked.forEach(b => {
+        if (!grouped[b.date]) grouped[b.date] = [];
+        grouped[b.date].push(b.time);
+      });
+      const dates = Array.from(new Set([...Object.keys(grouped), ...fullDays])).sort();
+
+      el.innerHTML = dates.map(date => {
+        const reasonSet = [...new Set(blocked.filter(b => b.date === date && b.reason).map(b => b.reason))];
+        const reasonNote = reasonSet.length ? ` <span style="color:#888">· ${escapeHtml(reasonSet.join('; '))}</span>` : '';
+        if (fullDays.includes(date)) {
+          return `<div style="padding:6px 0"><strong>${date}</strong>: Fully booked${reasonNote}</div>`;
+        }
+        const times = (grouped[date] || []).slice().sort((a, b) => {
+          const toM = (t) => {
+            const m = String(t || '').match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+            if (!m) return 0;
+            let h = Number(m[1]);
+            const min = Number(m[2]);
+            const ap = m[3].toUpperCase();
+            if (ap === 'PM' && h !== 12) h += 12;
+            if (ap === 'AM' && h === 12) h = 0;
+            return h * 60 + min;
+          };
+          return toM(a) - toM(b);
+        });
+        return `<div style="padding:6px 0"><strong>${date}</strong>: ${times.join(', ') || 'No times'}${reasonNote}</div>`;
+      }).join('');
+    }
+
+    function renderCompleted() {
+      pruneExpiredBlockedSlots();
+      const all = loadAppointments().filter(a => a.status === 'completed');
+      const cancelled = loadAppointments().filter(a => a.status === 'cancelled');
+      renderList(
+        'staff-completed-container',
+        all,
+        '✅',
+        'No completed appointments yet',
+        'Use Done on the Appointments tab when a groom is finished.'
+      );
+      renderList(
+        'staff-cancelled-container',
+        cancelled,
+        '❌',
+        'No cancelled appointments yet',
+        'Cancelled appointments are shown here automatically.'
+      );
+      renderBlockedSlotsHistory();
+    }
+
+    function isSameDay(a, b) {
+      return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    }
+
+    function getServiceTitle(appt) {
+      if (Array.isArray(appt.serviceIcons) && Array.isArray(appt.serviceNames) && appt.serviceNames.length) {
+        return appt.serviceIcons.map((ic, i) => `${ic} ${appt.serviceNames[i] || ''}`.trim()).join(' + ');
+      }
+      if (appt.serviceIcon && appt.serviceName) return `${appt.serviceIcon} ${appt.serviceName}`;
+      return '🐾 Services';
+    }
+
+    function renderList(containerId, appts, emptyIcon, emptyTitle, emptyText) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      if (!appts.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <span>${emptyIcon}</span>
+            <h3>${emptyTitle}</h3>
+            <p>${emptyText}</p>
+          </div>`;
+        return;
+      }
+
+      appts.sort((a, b) => (a.dateObj?.getTime?.() || 0) - (b.dateObj?.getTime?.() || 0));
+
+      const allUsers = loadUsers();
+      container.innerHTML = `<div class="appt-list">` + appts.map(a => {
+        const d = a.dateObj instanceof Date ? a.dateObj : new Date(a.dateObj || Date.now());
+        const day = d.getDate();
+        const month = d.toLocaleDateString('en-US', { month: 'short' });
+        const badgeClass = a.status === 'pending' ? 'badge-pending' : a.status === 'upcoming' ? 'badge-upcoming' : a.status === 'completed' ? 'badge-completed' : 'badge-cancelled';
+        const serviceTitle = getServiceTitle(a);
+        const price = (typeof a.price === 'number') ? a.price : (Number(a.price) || 0);
+        const time = a.time || '—';
+        const uname = a.user || '—';
+        const cu = allUsers.find(u => (u.username || u.email) === a.user && (u.role || 'customer') === 'customer');
+        const cname = cu ? `${cu.fname || ''} ${cu.lname || ''}`.trim() : '';
+        const cphone = cu && cu.phone ? escapeHtml(cu.phone) : '';
+        const cmail = cu && cu.email && String(cu.email).includes('@') ? escapeHtml(cu.email) : '';
+        const custLine = cname
+          ? `${escapeHtml(cname)} <span style="color:#888">(@${escapeHtml(uname)})</span>`
+          : escapeHtml(uname);
+        const subBits = [cphone && `📞 ${cphone}`, cmail && `✉️ ${cmail}`].filter(Boolean).join(' · ');
+        return `
+          <div class="appt-item">
+            <div class="appt-date-badge">
+              <div class="day">${day}</div>
+              <div class="month">${month}</div>
+            </div>
+            <div class="appt-info">
+              <h4>${escapeHtml(serviceTitle)} — ${escapeHtml(a.petName || 'Pet')}</h4>
+              <p>${escapeHtml(a.petType || '—')} · ${escapeHtml(a.petSize || '—')} · ${escapeHtml(time)} · ₱${price}</p>
+              <p style="margin-top:6px">Customer: ${custLine}</p>
+              ${subBits ? `<p style="margin-top:4px;font-size:13px;color:#666">${subBits}</p>` : ''}
+            </div>
+            <span class="appt-badge ${badgeClass}">${escapeHtml(a.status || 'pending')}</span>
+          </div>`;
+      }).join('') + `</div>`;
+    }
+
+    function startOfDay(d) {
+      const x = new Date(d);
+      x.setHours(0, 0, 0, 0);
+      return x;
+    }
+
+    function renderToday() {
+      const all = loadAppointments().filter(a => (a.status || 'pending') === 'upcoming' || (a.status || 'pending') === 'pending');
+      const now = new Date();
+      const from = startOfDay(now);
+      const to = startOfDay(now);
+      to.setDate(to.getDate() + 30); // show next 30 days
+
+      const upcoming = all.filter(a => {
+        const d = a.dateObj instanceof Date ? a.dateObj : new Date(a.dateObj || Date.now());
+        const day = startOfDay(d);
+        return day >= from && day <= to;
+      });
+
+      renderList(
+        'staff-today-container',
+        upcoming,
+        '🗓️',
+        'No upcoming appointments',
+        'Customer bookings for the next 30 days will show here automatically.'
+      );
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return;
+      if (document.getElementById('page-desk')?.classList.contains('active')) renderStaffDesk();
+      if (document.getElementById('page-customers')?.classList.contains('active')) renderStaffCustomers();
+      renderToday();
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key !== APPTS_STORAGE_KEY && e.key !== STAFF_NOTIFY_KEY && e.key !== BLOCKED_SLOTS_KEY && e.key !== FULLY_BOOKED_DATES_KEY && e.key !== BLOCKED_SLOTS_HISTORY_KEY && e.key !== USERS_STORAGE_KEY) return;
+      if (document.getElementById('page-desk')?.classList.contains('active')) renderStaffDesk();
+      if (document.getElementById('page-customers')?.classList.contains('active')) renderStaffCustomers();
+      renderToday();
+      if (document.getElementById('page-completed')?.classList.contains('active')) renderCompleted();
+    });
+
+    const session = requireRole('staff');
+    if (session) {
+      setUserChip(session);
+      renderStaffDesk();
+      renderToday();
+      renderCompleted();
+    }
+  </script>
+</body>
+</html>
